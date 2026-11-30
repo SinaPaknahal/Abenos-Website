@@ -1,0 +1,80 @@
+/* ==========================================================================
+   Abnoos design tokens
+   Colour comes from palettes.ts (written to --c-* on <html>). Everything here
+   is palette-independent: type, space, radius, elevation, motion, layout.
+   ========================================================================== */
+:root {
+  /* colour fallbacks (palette "abyss") — overwritten at runtime */
+  --c-primary: #0e2a47; --c-on-primary: #fff; --c-secondary: #1f5f8b; --c-accent: #14b3c2;
+  --c-bg: #f5f7f9; --c-surface: #fff; --c-text: #0b1b2b; --c-muted: #4c5b6a; --c-border: #d8dfe6;
+  --c-deep: #0a1c30; --c-on-deep: #e8f1f8;
+
+  /* derived colour (follow the palette automatically) */
+  --c-primary-soft: color-mix(in oklab, var(--c-primary) 8%, var(--c-surface));
+  --c-accent-soft: color-mix(in oklab, var(--c-accent) 14%, var(--c-surface));
+  --c-hairline: color-mix(in oklab, var(--c-border) 70%, transparent);
+  --c-deep-2: color-mix(in oklab, var(--c-deep) 86%, var(--c-on-deep));
+  --c-deep-line: color-mix(in oklab, var(--c-on-deep) 16%, transparent);
+  --c-deep-muted: color-mix(in oklab, var(--c-on-deep) 68%, var(--c-deep));
+  --c-placeholder: color-mix(in oklab, var(--c-border) 38%, var(--c-surface));
+  --c-placeholder-line: color-mix(in oklab, var(--c-muted) 22%, transparent);
+  --c-focus: var(--c-accent);
+
+  /* typography */
+  --font-body: "Vazirmatn", "Tahoma", system-ui, sans-serif;
+  --font-display: "Vazirmatn", "Tahoma", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", "Vazirmatn", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --fw-display: 800;
+  --fs-xs: 0.78rem;
+  --fs-sm: 0.875rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.125rem;
+  --fs-xl: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  --fs-2xl: clamp(1.6rem, 1.3rem + 1.2vw, 2.25rem);
+  --fs-3xl: clamp(2rem, 1.5rem + 2.2vw, 3.25rem);
+  --fs-4xl: clamp(2.5rem, 1.6rem + 4vw, 5rem);
+  --lh-body: 1.85; /* Persian script needs taller lines than Latin */
+  --lh-tight: 1.4; /* Persian headings need room for dots and descenders */
+
+  /* space (4px base) */
+  --s-1: 0.25rem; --s-2: 0.5rem; --s-3: 0.75rem; --s-4: 1rem; --s-5: 1.5rem;
+  --s-6: 2rem; --s-7: 3rem; --s-8: 4rem; --s-9: 6rem; --s-10: 8rem;
+  --section-y: clamp(4rem, 3rem + 5vw, 8rem);
+
+  /* layout */
+  --container: 1240px;
+  --gutter: max(16px, 4vw);
+  --header-h: 72px;
+
+  /* radius — scaled by the studio's corner setting */
+  --r-scale: 1;
+  --r-sm: calc(4px * var(--r-scale));
+  --r-md: calc(8px * var(--r-scale));
+  --r-lg: calc(14px * var(--r-scale));
+  --r-pill: 999px;
+
+  /* elevation — used sparingly, by role */
+  --shadow-1: 0 1px 2px color-mix(in oklab, var(--c-text) 8%, transparent);
+  --shadow-2: 0 8px 24px -12px color-mix(in oklab, var(--c-text) 28%, transparent),
+    0 2px 6px -2px color-mix(in oklab, var(--c-text) 10%, transparent);
+  --shadow-3: 0 24px 60px -24px color-mix(in oklab, var(--c-text) 40%, transparent);
+
+  /* motion (Emil Kowalski-style: short, ease-out, interruptible) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --d-fast: 140ms;
+  --d-base: 220ms;
+  --d-slow: 420ms;
+
+  /* z-index */
+  --z-header: 40; --z-dock: 60; --z-overlay: 80; --z-toast: 90;
+}
+
+/* --corner-scale is the visitor's choice; --r-scale is what a template may tune */
+[data-corner="sharp"] { --r-scale: 0; --corner-scale: 0; }
+[data-corner="soft"] { --r-scale: 1; --corner-scale: 1; }
+[data-corner="round"] { --r-scale: 2; --corner-scale: 2; }
+
+/* Breakpoints (used in media queries):
+   sm 640px · md 860px · lg 1100px · xl 1400px */
