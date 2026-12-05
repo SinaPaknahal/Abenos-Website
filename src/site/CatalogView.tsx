@@ -1,11 +1,15 @@
 "use client";
+
+import { useTaxonomy } from "@/site/taxonomy";
+import { useStoreSalesOpen } from "./StoreSettingsProvider";
+import { useSiteLanguage } from "@/lib/site-language";
 /**
  * Store: shop page. Categories + subcategories, search, price / availability filters
  * and sorting. Part of the shared store design system — identical under every
  * template (styles/store.css, scoped to `.store`).
  */
 import { useEffect, useMemo, useState } from "react";
-import { categories, products, SAMPLE_CATALOGUE, type CategoryId, type Product } from "@/content/products";
+import { catalogueUrl, readCatalogueQuery, SAMPLE_CATALOGUE, type CategoryId, type Product } from "@/content/products";
 import { ProductCard } from "@/components/ProductCard";
 import { useSiteUI } from "@/components/overlays";
 import { Icon } from "@/components/ui";
@@ -29,7 +33,7 @@ const PRICE_BANDS = [
 ] as const;
 
 type Filters = { cat: CategoryId | null; sub: string | null; bands: string[]; inStock: boolean; onSale: boolean };
-const EMPTY: Filters = { cat: null, sub: null, bands: [], inStock: false, onSale: false };
+const EMPTY: Omit<Filters, "cat" | "sub"> = { bands: [], inStock: false, onSale: false };
 
 const sorters: Record<SortId, (a: Product, b: Product) => number> = {
   featured: (a, b) => Number(!!b.featured) - Number(!!a.featured) || b.added - a.added,
@@ -39,23 +43,23 @@ const sorters: Record<SortId, (a: Product, b: Product) => number> = {
   name: (a, b) => a.name.localeCompare(b.name, "fa"),
 };
 
-function readQuery(path: string): Pick<Filters, "cat" | "sub"> {
-  const q = new URLSearchParams(path.split("?")[1] ?? "");
-  const cat = categories.find((c) => c.id === q.get("cat"));
-  const sub = cat?.subs.find((s) => s.id === q.get("sub"));
-  return { cat: cat?.id ?? null, sub: sub?.id ?? null };
-}
+import { useCatalogue } from "./catalogue";
 
 export function CatalogView() {
-  const { path, push } = useNav();
+  const categories = useTaxonomy();
+  const salesClosed = !useStoreSalesOpen();
+  const products = useCatalogue();
+  const { t } = useSiteLanguage();
+  const { path, push, replace } = useNav();
   const { openInquiry } = useSiteUI();
-  const [f, setF] = useState<Filters>(() => ({ ...EMPTY, ...readQuery(path) }));
+  const [filters, setF] = useState<Omit<Filters, "cat" | "sub">>(EMPTY);
+  const f = useMemo(() => ({ ...filters, ...readCatalogueQuery(path, categories) }), [filters, path, categories]);
   const [q, setQ] = useState("");
   const [sort, setSort] = useState<SortId>("featured");
+  const activeSort = salesClosed && (sort === "price-asc" || sort === "price-desc") ? "featured" : sort;
+  const [collapsedCategory, setCollapsedCategory] = useState<CategoryId | null>(null);
   const [sheet, setSheet] = useState(false);
 
-  // follow links like /products?cat=pre&sub=carbon (header, footer, product pages)
-  useEffect(() => setF((cur) => ({ ...cur, ...readQuery(path) })), [path]);
   useEffect(() => {
     if (!sheet) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setSheet(false);
@@ -67,34 +71,21 @@ export function CatalogView() {
     };
   }, [sheet]);
 
-  /** keep the URL shareable without a navigation / scroll jump */
-  const syncUrl = (cat: CategoryId | null, sub: string | null) => {
-    try {
-      const url = new URL(window.location.href);
-      if (url.hash.startsWith("#products")) url.hash = cat ? `#products-${cat}${sub ? "-" + sub : ""}` : "#products";
-      else {
-        url.searchParams.delete("cat");
-        url.searchParams.delete("sub");
-        if (cat) url.searchParams.set("cat", cat);
-        if (cat && sub) url.searchParams.set("sub", sub);
-      }
-      history.replaceState(history.state, "", url);
-    } catch {}
-  };
   const pickCat = (cat: CategoryId | null, sub: string | null = null) => {
-    setF((cur) => ({ ...cur, cat, sub }));
-    syncUrl(cat, sub);
+    setCollapsedCategory(null);
+    replace(catalogueUrl(cat, sub));
   };
   const reset = () => {
+    setCollapsedCategory(null);
     setF(EMPTY);
     setQ("");
-    syncUrl(null, null);
+    replace(catalogueUrl());
   };
 
   const base = useMemo(() => {
     const n = normalizeFa(q);
-    return products.filter((p) => !n || normalizeFa(`${p.name} ${p.latin} ${p.summary} ${p.sku}`).includes(n));
-  }, [q]);
+    return products.filter((p) => !n || normalizeFa(`${t(p.name)} ${t(p.summary)} ${p.name} ${p.latin} ${p.summary} ${p.sku}`).includes(n));
+  }, [products, q, t]);
   const list = useMemo(
     () =>
       base
@@ -102,42 +93,45 @@ export function CatalogView() {
           (p) =>
             (!f.cat || p.category === f.cat) &&
             (!f.sub || p.sub === f.sub) &&
-            (!f.bands.length || PRICE_BANDS.some((b) => f.bands.includes(b.id) && b.test(p.price))) &&
-            (!f.inStock || p.stock !== "order") &&
-            (!f.onSale || !!p.oldPrice)
+            (salesClosed || !f.bands.length || PRICE_BANDS.some((b) => f.bands.includes(b.id) && b.test(p.price))) &&
+            (!f.inStock || p.stock !== "order" && p.availableQuantity !== 0) &&
+            (salesClosed || !f.onSale || !!p.oldPrice)
         )
-        .sort(sorters[sort]),
-    [base, f, sort]
+        .sort(sorters[activeSort]),
+    [base, f, activeSort, salesClosed]
   );
 
   const current = categories.find((c) => c.id === f.cat);
   const currentSub = current?.subs.find((s) => s.id === f.sub);
-  const activeCount = (f.cat ? 1 : 0) + f.bands.length + Number(f.inStock) + Number(f.onSale);
+  const activeCount = (f.cat ? 1 : 0) + Number(f.inStock) + (salesClosed ? 0 : f.bands.length + Number(f.onSale));
 
   const filterPanel = (
     <div className="st-filters">
       <section className="st-filters__group" aria-labelledby="flt-cat">
-        <h2 id="flt-cat" className="st-filters__title">دسته‌بندی</h2>
+        <h2 id="flt-cat" className="st-filters__title">{t("دسته‌بندی")}</h2>
         <ul className="st-tree">
           <li>
-            <button className="st-tree__item" aria-pressed={!f.cat} onClick={() => pickCat(null)}>
-              همه محصولات <span className="num">{faDigits(base.length)}</span>
+            <button className="st-tree__item" aria-pressed={!f.cat} onClick={() => pickCat(null)}>{t("همه محصولات") + " "}<span className="num">{faDigits(base.length)}</span>
             </button>
           </li>
           {categories.map((c) => {
             const n = base.filter((p) => p.category === c.id).length;
-            const open = f.cat === c.id;
+            const selected = f.cat === c.id;
+            const open = selected && collapsedCategory !== c.id;
             return (
               <li key={c.id}>
-                <button className="st-tree__item" aria-pressed={open && !f.sub} aria-expanded={open} onClick={() => pickCat(c.id)}>
-                  {c.name} <span className="num">{faDigits(n)}</span>
+                <button className="st-tree__item" aria-pressed={selected && !f.sub} aria-expanded={c.subs.length ? open : undefined} onClick={() => {
+                  if (selected) setCollapsedCategory(open ? c.id : null);
+                  else pickCat(c.id);
+                }}>
+                  {t(c.name)} <span className="num">{faDigits(n)}</span>
                 </button>
-                {open && (
+                {open && c.subs.length > 0 && (
                   <ul className="st-tree__subs">
                     {c.subs.map((s) => (
                       <li key={s.id}>
                         <button className="st-tree__sub" aria-pressed={f.sub === s.id} onClick={() => pickCat(c.id, f.sub === s.id ? null : s.id)}>
-                          {s.name} <span className="num">{faDigits(base.filter((p) => p.sub === s.id).length)}</span>
+                          {t(s.name)} <span className="num">{faDigits(base.filter((p) => p.category === c.id && p.sub === s.id).length)}</span>
                         </button>
                       </li>
                     ))}
@@ -148,8 +142,8 @@ export function CatalogView() {
           })}
         </ul>
       </section>
-      <section className="st-filters__group" aria-labelledby="flt-price">
-        <h2 id="flt-price" className="st-filters__title">محدوده قیمت</h2>
+      {!salesClosed && <section className="st-filters__group" aria-labelledby="flt-price">
+        <h2 id="flt-price" className="st-filters__title">{t("محدوده قیمت")}</h2>
         {PRICE_BANDS.map((b) => (
           <label key={b.id} className="st-check">
             <input
@@ -157,25 +151,23 @@ export function CatalogView() {
               checked={f.bands.includes(b.id)}
               onChange={(e) => setF((cur) => ({ ...cur, bands: e.target.checked ? [...cur.bands, b.id] : cur.bands.filter((x) => x !== b.id) }))}
             />
-            <span>{b.label}</span>
+            <span>{t(b.label)}</span>
           </label>
         ))}
-      </section>
+      </section>}
       <section className="st-filters__group" aria-labelledby="flt-more">
-        <h2 id="flt-more" className="st-filters__title">وضعیت</h2>
+        <h2 id="flt-more" className="st-filters__title">{t("وضعیت")}</h2>
         <label className="st-switch">
-          <span>فقط کالاهای موجود</span>
+          <span>{t("فقط کالاهای موجود")}</span>
           <input type="checkbox" role="switch" checked={f.inStock} onChange={(e) => setF((cur) => ({ ...cur, inStock: e.target.checked }))} />
         </label>
-        <label className="st-switch">
-          <span>فقط تخفیف‌دار</span>
+        {!salesClosed && <label className="st-switch">
+          <span>{t("فقط تخفیف‌دار")}</span>
           <input type="checkbox" role="switch" checked={f.onSale} onChange={(e) => setF((cur) => ({ ...cur, onSale: e.target.checked }))} />
-        </label>
+        </label>}
       </section>
       {activeCount > 0 && (
-        <button className="st-btn st-btn--outline st-btn--block" onClick={reset}>
-          حذف همه فیلترها
-        </button>
+        <button className="st-btn st-btn--outline st-btn--block" onClick={reset}>{t("حذف همه فیلترها")}</button>
       )}
     </div>
   );
@@ -184,62 +176,51 @@ export function CatalogView() {
     <div className="store st-page">
       <header className="st-hero st-hero--compact">
         <div className="st-wrap">
-          <nav className="st-crumbs" aria-label="مسیر صفحه">
-            <NavLink to="/">خانه</NavLink>
+          <nav className="st-crumbs" aria-label={t("مسیر صفحه")}>
+            <NavLink to="/">{t("خانه")}</NavLink>
             <Icon name="chevron" size={14} aria-hidden="true" />
             {current ? (
               <>
-                <NavLink to="/products" onClick={(e) => (e.preventDefault(), pickCat(null))}>
-                  فروشگاه
-                </NavLink>
+                <NavLink to="/products" onClick={(e) => (e.preventDefault(), pickCat(null))}>{t("فروشگاه")}</NavLink>
                 <Icon name="chevron" size={14} aria-hidden="true" />
                 {currentSub ? (
                   <>
                     <NavLink to={`/products?cat=${current.id}`} onClick={(e) => (e.preventDefault(), pickCat(current.id))}>
-                      {current.short}
+                      {t(current.short)}
                     </NavLink>
                     <Icon name="chevron" size={14} aria-hidden="true" />
-                    <span aria-current="page">{currentSub.name}</span>
+                    <span aria-current="page">{t(currentSub.name)}</span>
                   </>
                 ) : (
-                  <span aria-current="page">{current.short}</span>
+                  <span aria-current="page">{t(current.short)}</span>
                 )}
               </>
             ) : (
-              <span aria-current="page">فروشگاه</span>
+              <span aria-current="page">{t("فروشگاه")}</span>
             )}
           </nav>
           <div className="st-hero__row">
             <div className="st-hero__text">
-              <span className="st-eyebrow">
-                فروشگاه تجهیزات <span className="latin">Abnoos Store</span>
+              <span className="st-eyebrow">{t("فروشگاه تجهیزات") + " "}<span className="latin">Abnoos Store</span>
               </span>
-              <h1 className="st-title">{currentSub ? currentSub.name : current ? current.name : "تجهیزات تصفیه و شیرین‌سازی آب"}</h1>
+              <h1 className="st-title">{currentSub ? t(currentSub.name) : current ? t(current.name) : t("تجهیزات تصفیه و شیرین‌سازی آب")}</h1>
               <p className="st-lead">
                 {current
-                  ? current.description
-                  : "دستگاه‌های اسمز معکوس، پیش‌تصفیه، ضدعفونی، ممبران، پمپ و قطعات مصرفی؛ با قیمت، موجودی و مشخصات فنی."}
+                  ? t(current.description)
+                  : t("دستگاه‌های اسمز معکوس، پیش‌تصفیه، ضدعفونی، ممبران، پمپ و قطعات مصرفی؛ با قیمت، موجودی و مشخصات فنی.")}
               </p>
             </div>
-            <ul className="st-perks" aria-label="مزایای خرید">
-              <li>
-                <Icon name="truck" /> ارسال به سراسر کشور
-              </li>
-              <li>
-                <Icon name="shield" /> ضمانت اصالت و گارانتی
-              </li>
-              <li>
-                <Icon name="doc" /> صدور پیش‌فاکتور رسمی
-              </li>
+            <ul className="st-perks" aria-label={t("مزایای خرید")}>
+              <li><Icon name="truck" />{t("ارسال به سراسر کشور")}</li>
+              <li><Icon name="shield" />{t("ضمانت اصالت و گارانتی")}</li>
+              <li><Icon name="doc" />{t("صدور پیش‌فاکتور رسمی")}</li>
             </ul>
           </div>
-          <div className="st-catnav" role="group" aria-label="دسته‌بندی‌ها">
-            <button className="st-catnav__item" aria-pressed={!f.cat} onClick={() => pickCat(null)}>
-              همه
-            </button>
+          <div className="st-catnav" role="group" aria-label={t("دسته‌بندی‌ها")}>
+            <button className="st-catnav__item" aria-pressed={!f.cat} onClick={() => pickCat(null)}>{t("همه")}</button>
             {categories.map((c) => (
               <button key={c.id} className="st-catnav__item" aria-pressed={f.cat === c.id} onClick={() => pickCat(c.id)}>
-                {c.short}
+                {t(c.name)}
               </button>
             ))}
           </div>
@@ -247,32 +228,32 @@ export function CatalogView() {
       </header>
 
       <div className="st-wrap st-shop">
-        <aside className="st-shop__side" aria-label="فیلترها">
-          {filterPanel}
+        <aside className="st-shop__side" aria-label={t("فیلترها")}>
+          {t(filterPanel)}
         </aside>
 
-        <section className="st-shop__main" aria-label="فهرست محصولات">
+        <section className="st-shop__main" aria-label={t("فهرست محصولات")}>
           <div className="st-shopbar">
             <label className="st-search">
               <Icon name="search" />
-              <span className="sr-only">جستجو در محصولات</span>
-              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="جستجوی نام، مدل یا کد کالا" type="search" enterKeyHint="search" />
+              <span className="sr-only">{t("جستجو در محصولات")}</span>
+              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("جستجوی نام، مدل یا کد کالا")} type="search" enterKeyHint="search" />
               {q && (
-                <button type="button" className="st-search__clear" onClick={() => setQ("")} aria-label="پاک کردن جستجو">
+                <button type="button" className="st-search__clear" onClick={() => setQ("")} aria-label={t("پاک کردن جستجو")}>
                   <Icon name="close" size={16} />
                 </button>
               )}
             </label>
             <button className="st-btn st-btn--outline st-filterbtn" onClick={() => setSheet(true)} aria-haspopup="dialog">
-              <Icon name="filter" /> فیلترها {activeCount > 0 && <span className="st-filterbtn__n num">{faDigits(activeCount)}</span>}
+              <Icon name="filter" />{" " + t("فیلترها") + " "}{activeCount > 0 && <span className="st-filterbtn__n num">{faDigits(activeCount)}</span>}
             </button>
             <label className="st-sort">
               <Icon name="sort" size={16} />
-              <span className="sr-only">مرتب‌سازی</span>
-              <select value={sort} onChange={(e) => setSort(e.target.value as SortId)}>
-                {SORTS.map((s) => (
+              <span className="sr-only">{t("مرتب‌سازی")}</span>
+              <select value={activeSort} onChange={(e) => setSort(e.target.value as SortId)}>
+                {SORTS.filter(({ id }) => !salesClosed || id !== "price-asc" && id !== "price-desc").map((s) => (
                   <option key={s.id} value={s.id}>
-                    {s.label}
+                    {t(s.label)}
                   </option>
                 ))}
               </select>
@@ -280,18 +261,17 @@ export function CatalogView() {
           </div>
 
           {current && (
-            <div className="st-subnav" role="group" aria-label={`زیردسته‌های ${current.short}`}>
+            <div className="st-subnav" role="group" aria-label={t("زیردسته‌های {{0}}", t(current.short))}>
               {current.subs.map((s) => (
                 <button key={s.id} className="st-chip" aria-pressed={f.sub === s.id} onClick={() => pickCat(current.id, f.sub === s.id ? null : s.id)}>
-                  {s.name}
+                  {t(s.name)}
                 </button>
               ))}
             </div>
           )}
 
           <p className="st-count" aria-live="polite">
-            <span className="num">{faDigits(list.length)}</span> محصول
-            {q && <> برای «{q}»</>}
+            <span className="num">{faDigits(list.length)}</span>{" " + t("محصول")}{q && <>{" " + t("برای «")}{t(q)}»</>}
           </p>
 
           {list.length ? (
@@ -303,49 +283,43 @@ export function CatalogView() {
           ) : (
             <div className="st-empty">
               <Icon name="search" size={28} />
-              <p>محصولی با این مشخصات پیدا نشد.</p>
-              <button className="st-btn st-btn--outline" onClick={reset}>
-                نمایش همه محصولات
-              </button>
+              <p>{current && !products.some((p) => p.category === current.id && (!f.sub || p.sub === f.sub))
+                ? t("در این دسته هنوز محصولی در فروشگاه ثبت نشده است.")
+                : t("محصولی با این مشخصات پیدا نشد.")}</p>
+              <button className="st-btn st-btn--outline" onClick={reset}>{t("نمایش همه محصولات")}</button>
             </div>
           )}
 
-          {SAMPLE_CATALOGUE && <p className="st-sample">قیمت‌ها، موجودی و مشخصات در این پیش‌نمایش نمونه هستند و پس از دریافت اطلاعات رسمی آبنوس جایگزین می‌شوند.</p>}
+          {SAMPLE_CATALOGUE && <p className="st-sample">{t("قیمت‌ها، موجودی و مشخصات در این پیش‌نمایش نمونه هستند و پس از دریافت اطلاعات رسمی آبنوس جایگزین می‌شوند.")}</p>}
         </section>
       </div>
 
       <section className="st-wrap">
         <div className="st-cta">
           <div>
-            <h2 className="st-h2">به سیستم سفارشی نیاز دارید؟</h2>
-            <p className="st-muted">آنالیز آب ورودی و میزان مصرف را بفرستید؛ کارشناسان فنی ترکیب مناسب تجهیزات و پیش‌فاکتور را آماده می‌کنند.</p>
+            <h2 className="st-h2">{t("به سیستم سفارشی نیاز دارید؟")}</h2>
+            <p className="st-muted">{t("آنالیز آب ورودی و میزان مصرف را بفرستید؛ کارشناسان فنی ترکیب مناسب تجهیزات و پیش‌فاکتور را آماده می‌کنند.")}</p>
           </div>
           <div className="st-cta__actions">
-            <button className="st-btn st-btn--primary" onClick={() => openInquiry({ kind: "consult" })}>
-              درخواست مشاوره فنی
-            </button>
-            <button className="st-btn st-btn--outline" onClick={() => push("/#contact")}>
-              تماس با ما
-            </button>
+            <button className="st-btn st-btn--primary" onClick={() => openInquiry({ kind: "consult" })}>{t("درخواست مشاوره فنی")}</button>
+            <button className="st-btn st-btn--outline" onClick={() => push("/#contact")}>{t("تماس با ما")}</button>
           </div>
         </div>
       </section>
 
       {sheet && (
-        <div className="st-sheet" role="dialog" aria-modal="true" aria-label="فیلترها">
+        <div className="st-sheet" role="dialog" aria-modal="true" aria-label={t("فیلترها")}>
           <div className="st-sheet__backdrop" onClick={() => setSheet(false)} />
           <div className="st-sheet__panel">
             <div className="st-sheet__head">
-              <strong>فیلترها</strong>
-              <button className="st-iconbtn" onClick={() => setSheet(false)} aria-label="بستن">
+              <strong>{t("فیلترها")}</strong>
+              <button className="st-iconbtn" onClick={() => setSheet(false)} aria-label={t("بستن")}>
                 <Icon name="close" />
               </button>
             </div>
-            <div className="st-sheet__body">{filterPanel}</div>
+            <div className="st-sheet__body">{t(filterPanel)}</div>
             <div className="st-sheet__foot">
-              <button className="st-btn st-btn--primary st-btn--block" onClick={() => setSheet(false)}>
-                نمایش {faDigits(list.length)} محصول
-              </button>
+              <button className="st-btn st-btn--primary st-btn--block" onClick={() => setSheet(false)}>{t("نمایش") + " "}{faDigits(list.length)}{" " + t("محصول")}</button>
             </div>
           </div>
         </div>

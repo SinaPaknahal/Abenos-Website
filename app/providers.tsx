@@ -2,6 +2,9 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { NavProvider, scrollToId, type NavApi } from "@/lib/nav";
+import { CatalogueContext } from "@/site/catalogue";
+import type { Category, Product } from "@/content/products";
+import { TaxonomyContext } from "@/site/taxonomy";
 import { SiteShell } from "@/site/SiteShell";
 
 /** "/products?cat=ro" -> "/products/?cat=ro" (matches trailingSlash export) */
@@ -42,14 +45,22 @@ function NextNav({ children }: { children: ReactNode }) {
     [base, router]
   );
 
-  const api = useMemo<NavApi>(() => ({ path, push, hrefFor: withSlash }), [path, push]);
+  const replace = useCallback((to: string) => {
+    const url = new URL(withSlash(to), window.location.href);
+    window.history.replaceState(window.history.state, "", url);
+    setSearch(url.search.slice(1));
+  }, []);
+
+  const api = useMemo<NavApi>(() => ({ path, push, replace, hrefFor: withSlash }), [path, push, replace]);
   return <NavProvider value={api}>{children}</NavProvider>;
 }
 
-export function Providers({ children }: { children: ReactNode }) {
-  return (
+export function Providers({ children, products, taxonomy }: { children: ReactNode; products: Product[]; taxonomy: Category[] }) {
+  const path = usePathname();
+  if (path === "/admin" || path.startsWith("/admin/")) return children;
+  return <TaxonomyContext.Provider value={taxonomy}>{
     <NextNav>
-      <SiteShell>{children}</SiteShell>
+      <CatalogueContext.Provider value={products}><SiteShell>{children}</SiteShell></CatalogueContext.Provider>
     </NextNav>
-  );
+  }</TaxonomyContext.Provider>;
 }

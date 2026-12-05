@@ -3,6 +3,7 @@ node_modules
 
 # build output
 .next
+.next-dev
 out
 dist-preview
 *.tsbuildinfo
@@ -21,3 +22,10 @@ Thumbs.db
 .vscode
 .idea
 npm-debug.log*
+
+.npm-cache/
+.local-postgres/
+.product-images/
+.chat-attachments/
+
+.vercel

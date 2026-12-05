@@ -1,5 +1,10 @@
+import { StoreSettingsProvider } from "@/site/StoreSettingsProvider";
+import { readStoreSettings } from "@/site/storeControl.server";
+import { salesOpen } from "@/site/storeControl";
+import { NotificationProvider } from "@/components/Notifications";
 import type { Metadata, Viewport } from "next";
-import { studioBootScript } from "@/lib/studio";
+import { readCatalogue } from "@/site/catalogue.server";
+import { readTaxonomy } from "@/site/taxonomy.server";
 import { Providers } from "./providers";
 import "@/styles/index.css";
 
@@ -11,21 +16,24 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export const dynamic = "force-dynamic";
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const [catalogue, settings, taxonomy] = await Promise.all([readCatalogue(), readStoreSettings(), readTaxonomy()]);
+  const open = salesOpen(settings);
   return (
-    <html lang="fa" dir="rtl" data-template="immersive" data-corner="soft" suppressHydrationWarning>
+    <html lang="fa" dir="rtl">
       <head>
-        <script dangerouslySetInnerHTML={{ __html: studioBootScript }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@200..900&family=Lalezar&family=IBM+Plex+Mono:wght@400;500&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@200..900&family=IBM+Plex+Mono:wght@400;500&display=swap"
         />
       </head>
       <body>
-        <Providers>{children}</Providers>
+        <NotificationProvider><StoreSettingsProvider settings={settings} open={open}><Providers taxonomy={taxonomy} products={catalogue.map(({ product }) => open ? product : { ...product, price: 0, oldPrice: undefined })}>{children}</Providers></StoreSettingsProvider></NotificationProvider>
       </body>
     </html>
   );

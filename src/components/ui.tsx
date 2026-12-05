@@ -1,3 +1,7 @@
+
+"use client";
+
+import { useSiteLanguage } from "@/lib/site-language";
 import type { ReactNode, SVGProps } from "react";
 
 type IconName =
@@ -40,6 +44,7 @@ const paths: Record<IconName, ReactNode> = {
 };
 
 export function Icon({ name, size = 18, ...rest }: { name: IconName; size?: number } & SVGProps<SVGSVGElement>) {
+  const { t } = useSiteLanguage();
   return (
     <svg
       width={size}
@@ -53,15 +58,16 @@ export function Icon({ name, size = 18, ...rest }: { name: IconName; size?: numb
       aria-hidden="true"
       {...rest}
     >
-      {paths[name]}
+      {t(paths[name])}
     </svg>
   );
 }
 
 /** Logo placeholder: a neutral mark + wordmark. Replace with the official logo files. */
 export function Logo({ compact = false }: { compact?: boolean }) {
+  const { t } = useSiteLanguage();
   return (
-    <span className="logo" title="جای لوگوی رسمی آبنوس">
+    <span className="logo" title={t("جای لوگوی رسمی آبنوس")}>
       <svg className="logo__mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
         <rect x="1" y="1" width="38" height="38" rx="9" stroke="currentColor" strokeWidth="1.5" strokeDasharray="3 3" />
         <path d="M20 9s-7.5 8.2-7.5 13.5a7.5 7.5 0 0 0 15 0C27.5 17.2 20 9 20 9Z" fill="currentColor" />
@@ -69,7 +75,7 @@ export function Logo({ compact = false }: { compact?: boolean }) {
       </svg>
       {!compact && (
         <span>
-          <span className="logo__word">آبنوس</span>
+          <span className="logo__word">{t("آبنوس")}</span>
           <span className="logo__latin">ABNOOS</span>
         </span>
       )}
@@ -79,11 +85,12 @@ export function Logo({ compact = false }: { compact?: boolean }) {
 
 /** Intentionally empty product image slot with a fixed aspect ratio. */
 export function ImagePh({ ratio = "4 / 3", label = "تصویر محصول", hint }: { ratio?: string; label?: string; hint?: string }) {
+  const { t } = useSiteLanguage();
   return (
-    <div className="img-ph" style={{ ["--ar" as string]: ratio }} role="img" aria-label={`${label} (جای تصویر)`}>
+    <div className="img-ph" style={{ ["--ar" as string]: ratio }} role="img" aria-label={t("{{0}} (جای تصویر)", t(label))}>
       <span className="img-ph__label">
-        <span>{label}</span>
-        {hint && <span className="latin">{hint}</span>}
+        <span>{t(label)}</span>
+        {hint && <span className="latin">{t(hint)}</span>}
       </span>
     </div>
   );
@@ -95,10 +102,11 @@ export function ImagePh({ ratio = "4 / 3", label = "تصویر محصول", hint
  * visitors see the text without brackets, with a dashed underline marking it as content to come.
  */
 export function Ph({ children }: { children: ReactNode }) {
+  const { t } = useSiteLanguage();
   const text = typeof children === "string" ? children.replace(/^\s*\[\s*|\s*\]\s*$/g, "") : children;
   return (
-    <em className="ph" title="این بخش پس از دریافت اطلاعات رسمی شرکت تکمیل می‌شود">
-      {text}
+    <em className="ph" title={t("این بخش پس از دریافت اطلاعات رسمی شرکت تکمیل می‌شود")}>
+      {t(text)}
     </em>
   );
 }
@@ -116,16 +124,17 @@ export function SectionHead({
   action?: ReactNode;
   id?: string;
 }) {
+  const { t } = useSiteLanguage();
   return (
     <header className={`section-head${action ? " section-head--split" : ""}`}>
       <div className="stack" style={{ gap: "var(--s-3)" }}>
-        {eyebrow && <span className="eyebrow">{eyebrow}</span>}
+        {eyebrow && <span className="eyebrow">{t(eyebrow)}</span>}
         <h2 className="h-1" id={id}>
-          {title}
+          {t(title)}
         </h2>
-        {lead && <p className="lead">{lead}</p>}
+        {lead && <p className="lead">{t(lead)}</p>}
       </div>
-      {action}
+      {t(action)}
     </header>
   );
 }

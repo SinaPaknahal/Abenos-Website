@@ -1,49 +1,61 @@
+
+import { useTaxonomy } from "@/site/taxonomy";
+import { useStoreSettings } from "@/site/StoreSettingsProvider";
+import { faDigits } from "@/lib/format";
+import { useSiteLanguage } from "@/lib/site-language";
 import { company, nav } from "@/content/site";
-import { categories } from "@/content/products";
+
 import { NavLink } from "@/lib/nav";
-import { Logo, Ph } from "./ui";
+import { Logo } from "./ui";
 
 export function Footer() {
+  const categories = useTaxonomy();
+  const { opens, closes } = useStoreSettings();
+  const { t } = useSiteLanguage();
   return (
     <footer className="site-footer" id="footer">
       <div className="container">
         <div className="footer-grid">
-          <div className="stack" style={{ maxWidth: 380 }}>
+          <div id="about" className="stack" style={{ maxWidth: 380 }}>
             <Logo />
-            <p style={{ color: "var(--c-deep-muted)", fontSize: "var(--fs-sm)" }}>{company.intro}</p>
+            <p style={{ color: "var(--c-deep-muted)", fontSize: "var(--fs-sm)" }}>{t(company.intro)}</p>
           </div>
           <div>
-            <h4>صفحات</h4>
+            <h4>{t("صفحات")}</h4>
             <ul>
+              <li><NavLink to="/#manufactured-products">{t("محصولات تولیدی")}</NavLink></li>
+              <li><NavLink to="/#clients">{t("مشتریان ما")}</NavLink></li>
               {nav.map((n) => (
                 <li key={n.to}>
-                  <NavLink to={n.to}>{n.label}</NavLink>
+                  <NavLink to={n.to}>{t(n.label)}</NavLink>
                 </li>
               ))}
             </ul>
           </div>
           <div>
-            <h4>محصولات</h4>
+            <h4>{t("فروشگاه")}</h4>
             <ul>
               {categories.map((c) => (
                 <li key={c.id}>
-                  <NavLink to={`/products?cat=${c.id}`}>{c.name}</NavLink>
+                  <NavLink to={`/products?cat=${c.id}`}>{t(c.name)}</NavLink>
                 </li>
               ))}
             </ul>
           </div>
           <div>
-            <h4>ارتباط</h4>
-            <ul>
-              <li><Ph>{company.contact.phone}</Ph></li>
-              <li><Ph>{company.contact.email}</Ph></li>
-              <li><Ph>{company.contact.address}</Ph></li>
-            </ul>
+            <h4>{t("دفتر مرکزی")}</h4>
+            <address className="footer-contact">
+              <ul>
+                <li>{t(company.contact.address)}</li>
+                <li><a href={company.contact.phoneHref} dir="ltr">{t(company.contact.phone)}</a></li>
+                <li><a href={`mailto:${company.contact.email}`} dir="ltr">{t(company.contact.email)}</a></li>
+                <li>{t("ساعات کاری") + " "}{faDigits(opens) + " تا " + faDigits(closes)}</li>
+              </ul>
+            </address>
           </div>
         </div>
         <div className="footer-base">
-          <span>© آبنوس. تمامی حقوق محفوظ است.</span>
-          <span>نسخه پیش‌نمایش طراحی برای انتخاب قالب؛ متن‌های خط‌چین پس از دریافت اطلاعات رسمی شرکت تکمیل می‌شوند.</span>
+          <span>{t("© آبنوس پالایش. تمامی حقوق محفوظ است.")}</span>
         </div>
       </div>
     </footer>

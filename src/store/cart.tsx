@@ -4,8 +4,12 @@
  * the catalogue so they can never go stale in storage. Persisted in localStorage.
  * Replace `load`/`save` with API calls when a backend exists.
  */
+import { useStoreSalesOpen, useStoreSettings } from "@/site/StoreSettingsProvider";
+import { salesOpen } from "@/site/storeControl";
+import { useNotification } from "@/components/Notifications";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { getProduct, type Product } from "@/content/products";
+import { useCatalogue } from "@/site/catalogue";
+import { type Product } from "@/content/products";
 import { load, save } from "./persist";
 
 const KEY = "abnoos.cart.v1";
@@ -42,6 +46,12 @@ export const useCart = () => {
 const clamp = (n: number) => Math.max(1, Math.min(MAX_QTY, Math.round(n) || 1));
 
 export function CartProvider({ children }: { children: ReactNode }) {
+  const catalogue = useCatalogue();
+  const settings = useStoreSettings();
+  const open = useStoreSalesOpen();
+  const notify = useNotification();
+  const getProduct = useCallback((slug: string) => catalogue.find((p) => p.slug === slug), [catalogue]);
+  const initialCatalogue = useRef(catalogue);
   const [lines, setLines] = useState<CartLine[]>([]);
   const [ready, setReady] = useState(false);
   const [flash, setFlash] = useState<CartApi["flash"]>(null);
@@ -49,7 +59,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const saved = load<CartLine[]>(KEY, []);
-    setLines(saved.filter((l) => getProduct(l.slug)).map((l) => ({ slug: l.slug, qty: clamp(l.qty) })));
+    setLines(saved.filter((l) => initialCatalogue.current.some((p) => p.slug === l.slug)).map((l) => ({ slug: l.slug, qty: clamp(l.qty) })));
     setReady(true);
     // keep several tabs in sync
     const onStorage = (e: StorageEvent) => e.key === KEY && setLines(load<CartLine[]>(KEY, []));
@@ -61,15 +71,18 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [lines, ready]);
 
   const add = useCallback((slug: string, qty = 1) => {
-    if (!getProduct(slug)) return;
+    if (!open || !salesOpen(settings)) { notify({ tone: "warning", message: "فروش آنلاین موقتاً بسته است." }); return; }
+    const product = getProduct(slug);
+    if (!product || product.availableQuantity === 0) return;
+    const cap = product.availableQuantity ?? MAX_QTY;
     setLines((ls) => {
       const found = ls.find((l) => l.slug === slug);
-      return found ? ls.map((l) => (l.slug === slug ? { ...l, qty: clamp(l.qty + qty) } : l)) : [...ls, { slug, qty: clamp(qty) }];
+      return found ? ls.map((l) => (l.slug === slug ? { ...l, qty: Math.min(cap, clamp(l.qty + qty)) } : l)) : [...ls, { slug, qty: Math.min(cap, clamp(qty)) }];
     });
     setFlash({ slug, qty, at: Date.now() });
     window.clearTimeout(flashTimer.current);
     flashTimer.current = window.setTimeout(() => setFlash(null), 4200);
-  }, []);
+  }, [getProduct, settings, notify]);
   const setQty = useCallback((slug: string, qty: number) => setLines((ls) => ls.map((l) => (l.slug === slug ? { ...l, qty: clamp(qty) } : l))), []);
   const remove = useCallback((slug: string) => setLines((ls) => ls.filter((l) => l.slug !== slug)), []);
   const clear = useCallback(() => setLines([]), []);
@@ -77,11 +90,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const api = useMemo<CartApi>(() => {
     const items = lines
-      .map((l) => {
-        const product = getProduct(l.slug)!;
-        return { ...l, product, total: product.price * l.qty };
-      })
-      .filter((i) => i.product);
+      .flatMap((l) => {
+        const product = getProduct(l.slug);
+        return product ? [{ ...l, product, total: product.price * l.qty }] : [];
+      });
     return {
       ready,
       items,
@@ -97,7 +109,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       flash,
       dismissFlash,
     };
-  }, [lines, ready, add, setQty, remove, clear, flash, dismissFlash]);
+  }, [getProduct, lines, ready, add, setQty, remove, clear, flash, dismissFlash]);
 
   return <CartContext.Provider value={api}>{children}</CartContext.Provider>;
 }

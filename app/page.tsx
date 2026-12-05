@@ -1,5 +1,5 @@
-import { HomeView } from "@/site/SiteShell";
+import { ImmersiveHome } from "@/templates/immersive/Home";
 
 export default function Page() {
-  return <HomeView />;
+  return <ImmersiveHome />;
 }

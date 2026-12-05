@@ -12,61 +12,124 @@
  */
 export const SAMPLE_CATALOGUE = true;
 
-export type CategoryId = "ro" | "pre" | "post" | "parts";
-
+export type CategoryId = string;
 export type Subcategory = { id: string; name: string };
 export type Category = { id: CategoryId; name: string; short: string; description: string; subs: Subcategory[] };
 
 export const categories: Category[] = [
   {
     id: "ro",
-    name: "سیستم‌های اسمز معکوس",
-    short: "اسمز معکوس",
-    description: "دستگاه‌های آب‌شیرین‌کن و تصفیه آب بر پایه فناوری RO برای ظرفیت‌های نیمه‌صنعتی تا صنعتی.",
+    name: "تصفیه آب صنعتی",
+    short: "تصفیه آب صنعتی",
+    description: "دستگاه‌های تصفیه و آب‌شیرین‌کن صنعتی، نیمه‌صنعتی و پکیج‌های اسمز معکوس.",
     subs: [
-      { id: "industrial", name: "دستگاه صنعتی" },
-      { id: "commercial", name: "نیمه‌صنعتی" },
-      { id: "seawater", name: "آب دریا" },
+      { id: "industrial", name: "دستگاه تصفیه آب صنعتی" },
+      { id: "seawater", name: "آب‌شیرین‌کن صنعتی" },
+      { id: "double-ro", name: "دستگاه تصفیه آب Double RO" },
+      { id: "commercial", name: "دستگاه نیمه‌صنعتی" },
       { id: "packaged", name: "پکیج کانتینری" },
-    ],
-  },
-  {
-    id: "pre",
-    name: "پیش‌تصفیه",
-    short: "پیش‌تصفیه",
-    description: "تجهیزاتی که پیش از ممبران، ذرات، کلر و سختی آب ورودی را کاهش می‌دهند و عمر سیستم را بالا می‌برند.",
-    subs: [
-      { id: "media", name: "فیلتر شنی و چندلایه" },
-      { id: "carbon", name: "کربن فعال" },
-      { id: "softening", name: "سختی‌گیر" },
-    ],
-  },
-  {
-    id: "post",
-    name: "پس‌تصفیه و ضدعفونی",
-    short: "پس‌تصفیه",
-    description: "تجهیزات ضدعفونی، تزریق مواد شیمیایی و شستشوی سیستم.",
-    subs: [
       { id: "disinfection", name: "ضدعفونی UV" },
-      { id: "dosing", name: "دوزینگ" },
-      { id: "cleaning", name: "شستشوی درجا (CIP)" },
+      { id: "cleaning", name: "سیستم شست‌وشوی درجا (CIP)" },
     ],
   },
   {
     id: "parts",
-    name: "تجهیزات و قطعات",
+    name: "قطعات",
     short: "قطعات",
-    description: "ممبران، پرشر وسل، پمپ، کارتریج، ابزار دقیق و مواد مصرفی برای ساخت، توسعه و نگهداری سیستم‌ها.",
+    description: "قطعات و تجهیزات مورد استفاده در پیش‌تصفیه، ساخت و نگهداری دستگاه‌های تصفیه آب.",
     subs: [
-      { id: "membranes", name: "ممبران" },
+      { id: "frp", name: "مخزن FRP" },
+      { id: "media", name: "فیلتر شنی و چندلایه" },
+      { id: "sand-auto", name: "شیر اتوماتیک فیلتر شنی" },
+      { id: "sand-manual", name: "شیر دستی فیلتر شنی" },
+      { id: "carbon", name: "فیلتر کربنی" },
+      { id: "softening", name: "سختی‌گیر" },
+      { id: "softener-auto", name: "شیر اتوماتیک سختی‌گیر" },
+      { id: "softener-manual", name: "شیر دستی سختی‌گیر" },
       { id: "vessels", name: "پرشر وسل" },
-      { id: "pumps", name: "پمپ" },
       { id: "filtration", name: "کارتریج و هوزینگ" },
-      { id: "instruments", name: "ابزار دقیق" },
-      { id: "chemicals", name: "مواد شیمیایی" },
+      { id: "pumps", name: "پمپ" },
+      { id: "dosing", name: "پمپ و سیستم تزریق" },
+      { id: "uf", name: "ممبران اولترافیلتراسیون (UF)" },
+    ],
+  },
+  {
+    id: "chemicals",
+    name: "مواد شیمیایی تصفیه آب",
+    short: "مواد شیمیایی",
+    description: "مواد ضد رسوب، مواد شوینده ممبران و مواد مصرفی تصفیه آب.",
+    subs: [
+      { id: "antiscalant", name: "آنتی‌اسکالانت" },
+      { id: "flocon", name: "آنتی‌اسکالانت فلوکن" },
+      { id: "abnoos", name: "آنتی‌اسکالانت آبنوس پالایش" },
+      { id: "genesys", name: "آنتی‌اسکالانت جنسیس" },
+      { id: "activated-carbon", name: "کربن فعال" },
+      { id: "jacobi", name: "کربن فعال جاکوبی" },
+      { id: "acid-cleaner", name: "شوینده اسیدی ممبران" },
+      { id: "alkaline-cleaner", name: "شوینده قلیایی ممبران" },
+      { id: "chlorine", name: "پودر کلر" },
+      { id: "smbs", name: "SMBS" },
+      { id: "resin", name: "انواع رزین" },
+    ],
+  },
+  {
+    id: "membranes",
+    name: "ممبرین",
+    short: "ممبرین",
+    description: "ممبران‌های صنعتی برای آب لب‌شور و آب دریا و دسته‌بندی بر اساس برند.",
+    subs: [
+      { id: "brackish", name: "ممبران آب لب‌شور" },
+      { id: "seawater", name: "ممبران آب دریا" },
+      { id: "filmtec", name: "ممبران فیلمتک (FilmTec)" },
+      { id: "oasis", name: "ممبران اوسیس (Oasis)" },
+    ],
+  },
+  {
+    id: "instruments",
+    name: "ابزار دقیق",
+    short: "ابزار دقیق",
+    description: "تجهیزات اندازه‌گیری و کنترل فشار، دبی و کیفیت آب.",
+    subs: [
+      { id: "pressure", name: "گیج فشار" },
+      { id: "flow", name: "فلومتر" },
+      { id: "controllers", name: "کنترلرهای تصفیه آب" },
+    ],
+  },
+  {
+    id: "homewater",
+    name: "تصفیه آب خانگی",
+    short: "تصفیه آب خانگی",
+    description: "دستگاه‌های تصفیه آب خانگی و قطعات مصرفی آن‌ها.",
+    subs: [
+      { id: "systems", name: "دستگاه تصفیه آب خانگی" },
+      { id: "pp", name: "فیلتر PP" },
+      { id: "carbon", name: "فیلتر کربنی" },
+      { id: "tanks", name: "مخزن تصفیه آب خانگی" },
+      { id: "housing", name: "هوزینگ تصفیه آب خانگی" },
     ],
   },
 ];
+
+export function catalogueUrl(cat?: CategoryId | null, sub?: string | null) {
+  return cat ? `/products?cat=${cat}${sub ? `&sub=${sub}` : ""}` : "/products";
+}
+
+export function readCatalogueQuery(path: string, taxonomy = categories) {
+  const params = new URLSearchParams(path.split("?")[1] ?? "");
+  let cat = params.get("cat");
+  let sub = params.get("sub");
+
+  // Keep the catalogue links shared before the taxonomy change usable.
+  if (cat === "pre") cat = "parts";
+  if (cat === "post") cat = sub === "dosing" ? "parts" : "ro";
+  if (cat === "parts" && sub === "membranes") [cat, sub] = ["membranes", null];
+  if (cat === "parts" && sub === "instruments") [cat, sub] = ["instruments", null];
+  if (cat === "parts" && sub === "chemicals") [cat, sub] = ["chemicals", "antiscalant"];
+
+  const category = taxonomy.find((entry) => entry.id === cat);
+  const subcategory = category?.subs.find((entry) => entry.id === sub);
+  return { cat: category?.id ?? null, sub: subcategory?.id ?? null };
+}
 
 export type SpecRow = { label: string; unit?: string; value: string | null };
 
@@ -114,7 +177,7 @@ type Commerce = {
   added: number;
 };
 
-export type Product = BaseProduct & Commerce;
+export type Product = BaseProduct & Commerce & { availableQuantity?: number };
 
 const roSpecs = (): SpecRow[] => [
   { label: "ظرفیت تولید", unit: "m³/day", value: null },
@@ -207,7 +270,7 @@ const baseProducts: BaseProduct[] = [
     slug: "multimedia-filter",
     name: "فیلتر شنی و چندلایه",
     latin: "Multimedia Sand Filter",
-    category: "pre",
+    category: "parts",
     featured: true,
     summary: "مخزن تحت فشار با لایه‌های شن و آنتراسیت برای حذف ذرات معلق و کدورت آب ورودی.",
     description: [
@@ -223,7 +286,7 @@ const baseProducts: BaseProduct[] = [
     slug: "carbon-filter",
     name: "فیلتر کربن فعال",
     latin: "Activated Carbon Filter",
-    category: "pre",
+    category: "parts",
     summary: "حذف کلر آزاد، بو، طعم و برخی ترکیبات آلی برای حفاظت از ممبران‌ها.",
     description: [
       "کلر آزاد به ممبران‌های پلی‌آمیدی آسیب می‌زند. فیلتر کربن فعال پیش از سیستم RO این کلر را جذب می‌کند و بو و طعم آب را نیز بهبود می‌دهد.",
@@ -237,7 +300,7 @@ const baseProducts: BaseProduct[] = [
     slug: "softener",
     name: "سختی‌گیر رزینی",
     latin: "Ion-Exchange Water Softener",
-    category: "pre",
+    category: "parts",
     featured: true,
     summary: "کاهش سختی آب با رزین تبادل یونی برای جلوگیری از رسوب در تجهیزات و ممبران‌ها.",
     description: [
@@ -313,7 +376,7 @@ const baseProducts: BaseProduct[] = [
     slug: "dosing-system",
     name: "سیستم تزریق مواد شیمیایی",
     latin: "Chemical Dosing System",
-    category: "post",
+    category: "parts",
     summary: "پمپ و مخزن دوزینگ برای تزریق آنتی‌اسکالانت، اسید یا مواد ضدعفونی‌کننده.",
     description: [
       "تزریق کنترل‌شده مواد شیمیایی مانند آنتی‌اسکالانت، از رسوب‌گذاری روی ممبران‌ها جلوگیری می‌کند و به پایداری عملکرد سیستم کمک می‌کند.",
@@ -331,7 +394,7 @@ const baseProducts: BaseProduct[] = [
     slug: "uv-system",
     name: "سیستم ضدعفونی فرابنفش",
     latin: "UV Sterilizer",
-    category: "post",
+    category: "ro",
     summary: "ضدعفونی آب با پرتو فرابنفش بدون افزودن مواد شیمیایی.",
     description: [
       "پرتو فرابنفش ماده ژنتیکی میکروارگانیسم‌ها را غیرفعال می‌کند. این روش طعم و بوی آب را تغییر نمی‌دهد.",
@@ -349,7 +412,7 @@ const baseProducts: BaseProduct[] = [
     slug: "cip-system",
     name: "سیستم شستشوی درجا",
     latin: "Clean-In-Place (CIP) Skid",
-    category: "post",
+    category: "ro",
     summary: "مخزن، پمپ و فیلتر برای شستشوی شیمیایی ممبران‌ها بدون باز کردن سیستم.",
     description: [
       "با گذشت زمان روی ممبران‌ها رسوب و لایه زیستی تشکیل می‌شود. سیستم CIP امکان شستشوی شیمیایی ممبران‌ها را در محل فراهم می‌کند.",
@@ -371,7 +434,7 @@ const extraProducts: BaseProduct[] = [
     slug: "membrane-bw-8040",
     name: "ممبران اسمز معکوس ۸۰۴۰ آب لب‌شور",
     latin: "BWRO Membrane 8040",
-    category: "parts",
+    category: "membranes",
     featured: true,
     summary: "المان مارپیچی پلی‌آمیدی ۸ اینچ برای آب چاه و آب لب‌شور؛ پرمصرف‌ترین ممبران سیستم‌های صنعتی.",
     description: [
@@ -387,7 +450,7 @@ const extraProducts: BaseProduct[] = [
     slug: "membrane-bw-4040",
     name: "ممبران اسمز معکوس ۴۰۴۰",
     latin: "BWRO Membrane 4040",
-    category: "parts",
+    category: "membranes",
     summary: "ممبران ۴ اینچ برای دستگاه‌های نیمه‌صنعتی و ظرفیت‌های کوچک تا متوسط.",
     description: ["ممبران‌های ۴۰۴۰ در دستگاه‌های نیمه‌صنعتی و پایلوت‌ها استفاده می‌شوند و جایگزینی آن‌ها ساده است."],
     features: ["مناسب دستگاه‌های نیمه‌صنعتی", "نصب و تعویض آسان", "فشار کاری پایین"],
@@ -399,7 +462,7 @@ const extraProducts: BaseProduct[] = [
     slug: "membrane-sw-8040",
     name: "ممبران ۸۰۴۰ آب دریا",
     latin: "SWRO Membrane 8040",
-    category: "parts",
+    category: "membranes",
     summary: "ممبران فشار بالا با ریجکشن بسیار زیاد برای شیرین‌سازی آب دریا.",
     description: ["ممبران‌های آب دریا برای کار در فشارهای ۵۵ تا ۸۰ بار و شوری‌های بالا طراحی شده‌اند."],
     features: ["ریجکشن بسیار بالا", "مقاوم در فشار کاری بالا", "مخصوص سیستم‌های SWRO"],
@@ -447,7 +510,7 @@ const extraProducts: BaseProduct[] = [
     slug: "pressure-gauge",
     name: "گیج فشار گلیسیرینی",
     latin: "Glycerin-Filled Pressure Gauge",
-    category: "parts",
+    category: "instruments",
     summary: "گیج استیل پر از گلیسیرین برای نمایش پایدار فشار در خطوط RO.",
     description: ["گلیسیرین لرزش عقربه را کم می‌کند و خواندن فشار را در کنار پمپ‌ها دقیق‌تر می‌کند."],
     features: ["بدنه استیل", "پرشده با گلیسیرین", "اتصال پایین یا پشت"],
@@ -459,7 +522,7 @@ const extraProducts: BaseProduct[] = [
     slug: "flowmeter",
     name: "روتامتر پنلی",
     latin: "Panel-Mount Rotameter",
-    category: "parts",
+    category: "instruments",
     summary: "فلومتر شناوری برای نمایش دبی آب تولیدی و پساب روی تابلوی دستگاه.",
     description: ["روتامترها ساده‌ترین روش نمایش دبی هستند و برای تنظیم درصد بازیافت دستگاه استفاده می‌شوند."],
     features: ["لوله شفاف با درجه‌بندی", "نصب روی پنل", "بدون نیاز به برق"],
@@ -471,7 +534,7 @@ const extraProducts: BaseProduct[] = [
     slug: "tds-controller",
     name: "کنترلر هدایت الکتریکی (TDS)",
     latin: "Conductivity / TDS Controller",
-    category: "parts",
+    category: "instruments",
     summary: "نمایشگر و کنترلر EC/TDS با سنسور برای پایش پیوسته کیفیت آب تولیدی.",
     description: ["کنترلر هدایت الکتریکی کیفیت آب تولیدی را پیوسته نشان می‌دهد و در صورت افت کیفیت، رله هشدار را فعال می‌کند."],
     features: ["نمایشگر دیجیتال", "رله هشدار قابل تنظیم", "سنسور با جبران دما"],
@@ -483,7 +546,7 @@ const extraProducts: BaseProduct[] = [
     slug: "antiscalant",
     name: "آنتی‌اسکالانت ممبران",
     latin: "Membrane Antiscalant",
-    category: "parts",
+    category: "chemicals",
     summary: "ماده ضدرسوب مایع برای تزریق پیش از ممبران و جلوگیری از رسوب کربنات و سولفات.",
     description: ["آنتی‌اسکالانت با دوز چند ppm، تشکیل رسوب روی ممبران را به تأخیر می‌اندازد و فواصل شستشو را بیشتر می‌کند."],
     features: ["مناسب آب‌های با سختی بالا", "دوز مصرفی کم", "سازگار با ممبران‌های پلی‌آمیدی"],
@@ -523,11 +586,11 @@ const commerce: Record<string, Commerce> = {
     specs: [S("دبی", "۱۲", "m³/h"), S("توان لامپ", "۱۲۰", "W"), S("جنس محفظه", "استیل ۳۱۶"), S("عمر لامپ", "۹٬۰۰۰", "h")] },
   "cip-system": { sku: "AB-CIP-500", sub: "cleaning", price: 210000000, priceFrom: true, stock: "order", lead: "ساخت ۳ تا ۴ هفته", warranty: W12, visual: "cip", added: 1,
     specs: [S("حجم مخزن", "۵۰۰", "L"), S("دبی پمپ", "۱۰", "m³/h"), S("جنس مخزن", "پلی‌اتیلن / استیل"), S("فیلتر", "کارتریج ۵ میکرون")] },
-  "membrane-bw-8040": { sku: "AB-MB-8040", sub: "membranes", price: 39800000, oldPrice: 43500000, stock: "in", lead: "ارسال ۲ روز کاری", warranty: W12, visual: "membrane", added: 20,
+  "membrane-bw-8040": { sku: "AB-MB-8040", sub: "brackish", price: 39800000, oldPrice: 43500000, stock: "in", lead: "ارسال ۲ روز کاری", warranty: W12, visual: "membrane", added: 20,
     specs: [S("سایز", "۸ × ۴۰", "inch"), S("سطح فعال", "۴۰۰", "ft²"), S("دبی تولیدی (شرایط آزمون)", "۱۰٬۵۰۰", "GPD"), S("ریجکشن نمک", "۹۹٫۵", "%"), S("حداکثر فشار کاری", "۴۱", "bar")] },
-  "membrane-bw-4040": { sku: "AB-MB-4040", sub: "membranes", price: 14600000, stock: "in", lead: "ارسال ۲ روز کاری", warranty: W12, visual: "membrane", added: 19,
+  "membrane-bw-4040": { sku: "AB-MB-4040", sub: "brackish", price: 14600000, stock: "in", lead: "ارسال ۲ روز کاری", warranty: W12, visual: "membrane", added: 19,
     specs: [S("سایز", "۴ × ۴۰", "inch"), S("سطح فعال", "۸۵", "ft²"), S("دبی تولیدی (شرایط آزمون)", "۲٬۴۰۰", "GPD"), S("ریجکشن نمک", "۹۹٫۳", "%"), S("حداکثر فشار کاری", "۴۱", "bar")] },
-  "membrane-sw-8040": { sku: "AB-MS-8040", sub: "membranes", price: 61000000, stock: "low", lead: "ارسال ۷ روز کاری", warranty: W12, visual: "membrane", added: 18,
+  "membrane-sw-8040": { sku: "AB-MS-8040", sub: "seawater", price: 61000000, stock: "low", lead: "ارسال ۷ روز کاری", warranty: W12, visual: "membrane", added: 18,
     specs: [S("سایز", "۸ × ۴۰", "inch"), S("سطح فعال", "۴۰۰", "ft²"), S("دبی تولیدی (شرایط آزمون)", "۷٬۵۰۰", "GPD"), S("ریجکشن نمک", "۹۹٫۸", "%"), S("حداکثر فشار کاری", "۸۳", "bar")] },
   "vessel-4040": { sku: "AB-PV-4300", sub: "vessels", price: 22400000, stock: "in", lead: "ارسال ۳ روز کاری", warranty: W12, visual: "vessel", added: 17,
     specs: [S("سایز ممبران", "۴ (۴۰۴۰)", "inch"), S("تعداد المان", "۱"), S("فشار طراحی", "۳۰۰", "psi"), S("جنس", "استیل ۳۱۶")] },
@@ -535,13 +598,13 @@ const commerce: Record<string, Commerce> = {
     specs: [S("درجه فیلتراسیون", "۵", "µm"), S("طول", "۴۰", "inch"), S("قطر", "۲٫۵", "inch"), S("جنس", "پلی‌پروپیلن ذوب‌دمیده")] },
   "feed-pump": { sku: "AB-FP-0515", sub: "pumps", price: 27900000, stock: "in", lead: "ارسال ۲ روز کاری", warranty: "۲۴ ماه", visual: "pump", added: 15,
     specs: [S("دبی", "۵", "m³/h"), S("فشار", "تا ۴", "bar"), S("توان موتور", "۱٫۵", "kW"), S("جنس پروانه", "استیل ۳۰۴")] },
-  "pressure-gauge": { sku: "AB-PG-25", sub: "instruments", price: 2350000, stock: "in", lead: "ارسال ۱ روز کاری", unit: "عدد", warranty: W12, visual: "gauge", added: 14,
+  "pressure-gauge": { sku: "AB-PG-25", sub: "pressure", price: 2350000, stock: "in", lead: "ارسال ۱ روز کاری", unit: "عدد", warranty: W12, visual: "gauge", added: 14,
     specs: [S("محدوده", "۰ تا ۲۵", "bar"), S("قطر صفحه", "۶۳", "mm"), S("اتصال", "۱/۴ اینچ پایین"), S("بدنه", "استیل، پرشده با گلیسیرین")] },
-  flowmeter: { sku: "AB-FM-10", sub: "instruments", price: 4800000, stock: "in", lead: "ارسال ۱ روز کاری", unit: "عدد", warranty: W12, visual: "flowmeter", added: 21,
+  flowmeter: { sku: "AB-FM-10", sub: "flow", price: 4800000, stock: "in", lead: "ارسال ۱ روز کاری", unit: "عدد", warranty: W12, visual: "flowmeter", added: 21,
     specs: [S("محدوده", "۱ تا ۱۰", "GPM"), S("اتصال", "۱", "inch"), S("نصب", "پنلی")] },
-  "tds-controller": { sku: "AB-EC-200", sub: "instruments", price: 12900000, stock: "low", lead: "ارسال ۲ روز کاری", unit: "عدد", warranty: W12, visual: "controller", added: 22,
+  "tds-controller": { sku: "AB-EC-200", sub: "controllers", price: 12900000, stock: "low", lead: "ارسال ۲ روز کاری", unit: "عدد", warranty: W12, visual: "controller", added: 22,
     specs: [S("محدوده اندازه‌گیری", "۰ تا ۲٬۰۰۰", "µS/cm"), S("خروجی", "رله + ۴ تا ۲۰ mA"), S("تغذیه", "۲۲۰", "V"), S("جبران دما", "اتوماتیک")] },
-  antiscalant: { sku: "AB-AS-25", sub: "chemicals", price: 9750000, stock: "in", lead: "ارسال ۲ روز کاری", unit: "گالن ۲۵ کیلویی", visual: "chemical", added: 23,
+  antiscalant: { sku: "AB-AS-25", sub: "antiscalant", price: 9750000, stock: "in", lead: "ارسال ۲ روز کاری", unit: "گالن ۲۵ کیلویی", visual: "chemical", added: 23,
     specs: [S("حجم بسته", "۲۵", "kg"), S("دوز معمول", "۲ تا ۵", "ppm"), S("حالت", "مایع")] },
 };
 

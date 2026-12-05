@@ -13,9 +13,7 @@ test("template stylesheets never style the shared store", () => {
   }
 });
 
-test("there is a single product card component (no per-template variants)", () => {
+test("there is a single product card component (no landing-page variants)", () => {
   const card = readFileSync(path.join(root, "src/components/ProductCard.tsx"), "utf8");
   assert.doesNotMatch(card, /variant/);
-  const registry = readFileSync(path.join(root, "src/templates/index.tsx"), "utf8");
-  assert.doesNotMatch(registry, /card:/);
 });

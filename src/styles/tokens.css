@@ -1,13 +1,13 @@
 /* ==========================================================================
    Abnoos design tokens
-   Colour comes from palettes.ts (written to --c-* on <html>). Everything here
-   is palette-independent: type, space, radius, elevation, motion, layout.
+   Shared colour, type, space, radius, elevation, motion and layout.
    ========================================================================== */
 :root {
-  /* colour fallbacks (palette "abyss") — overwritten at runtime */
+  /* Abnoos navy and turquoise */
+  color-scheme: light;
   --c-primary: #0e2a47; --c-on-primary: #fff; --c-secondary: #1f5f8b; --c-accent: #14b3c2;
-  --c-bg: #f5f7f9; --c-surface: #fff; --c-text: #0b1b2b; --c-muted: #4c5b6a; --c-border: #d8dfe6;
-  --c-deep: #0a1c30; --c-on-deep: #e8f1f8;
+  --c-bg: #f5f7f9; --c-surface: var(--c-bg); --c-text: #0b1b2b; --c-muted: #4c5b6a; --c-border: #d8dfe6;
+  --c-deep: #0a1c30; --c-hero-navy: #18344e; --c-on-deep: #e8f1f8;
 
   /* derived colour (follow the palette automatically) */
   --c-primary-soft: color-mix(in oklab, var(--c-primary) 8%, var(--c-surface));
@@ -46,7 +46,7 @@
   --gutter: max(16px, 4vw);
   --header-h: 72px;
 
-  /* radius — scaled by the studio's corner setting */
+  /* radius */
   --r-scale: 1;
   --r-sm: calc(4px * var(--r-scale));
   --r-md: calc(8px * var(--r-scale));
@@ -70,11 +70,6 @@
   /* z-index */
   --z-header: 40; --z-dock: 60; --z-overlay: 80; --z-toast: 90;
 }
-
-/* --corner-scale is the visitor's choice; --r-scale is what a template may tune */
-[data-corner="sharp"] { --r-scale: 0; --corner-scale: 0; }
-[data-corner="soft"] { --r-scale: 1; --corner-scale: 1; }
-[data-corner="round"] { --r-scale: 2; --corner-scale: 2; }
 
 /* Breakpoints (used in media queries):
    sm 640px · md 860px · lg 1100px · xl 1400px */

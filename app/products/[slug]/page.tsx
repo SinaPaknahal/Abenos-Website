@@ -1,20 +1,16 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { products, getProduct } from "@/content/products";
+import { readCatalogue } from "@/site/catalogue.server";
 import { ProductView } from "@/site/ProductView";
 
-export const dynamicParams = false;
-export function generateStaticParams() {
-  return products.map((p) => ({ slug: p.slug }));
-}
-
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const p = getProduct((await params).slug);
-  return p ? { title: p.name, description: p.summary } : {};
+  const { slug } = await params;
+  const entry = (await readCatalogue()).find(({ product }) => product.slug === slug);
+  return entry ? { title: entry.seoTitle || entry.product.name, description: entry.seoDescription || entry.product.summary } : {};
 }
 
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  if (!getProduct(slug)) notFound();
+  if (!(await readCatalogue()).some(({ product }) => product.slug === slug)) notFound();
   return <ProductView slug={slug} />;
 }
