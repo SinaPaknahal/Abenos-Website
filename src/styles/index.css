@@ -1,9 +1,7 @@
 @import "./tokens.css";
 @import "./base.css";
 @import "./pages.css";
-@import "./studio.css";
 @import "./templates/immersive.css";
-@import "./templates/minimal.css";
-@import "./templates/technical.css";
-@import "./templates/editorial.css";
 @import "./store.css";
+
+@import "./notifications.css";

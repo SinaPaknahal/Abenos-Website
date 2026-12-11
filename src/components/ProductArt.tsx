@@ -223,9 +223,9 @@ const art: Record<Visual, () => React.JSX.Element> = {
         <circle cx="100" cy="66" r="37" fill={C.white} />
         {Array.from({ length: 11 }, (_, i) => {
           const a = Math.PI * 0.75 + (i / 10) * Math.PI * 1.5;
-          return <path key={i} d={`M${100 + Math.cos(a) * 30} ${66 + Math.sin(a) * 30}L${100 + Math.cos(a) * 35} ${66 + Math.sin(a) * 35}`} />;
+          return <path key={i} d={`M${(100 + Math.cos(a) * 30).toFixed(3)} ${(66 + Math.sin(a) * 30).toFixed(3)}L${(100 + Math.cos(a) * 35).toFixed(3)} ${(66 + Math.sin(a) * 35).toFixed(3)}`} />;
         })}
-        <path d={`M${100 + Math.cos(Math.PI * 2.05) * 33} ${66 + Math.sin(Math.PI * 2.05) * 33}A33 33 0 0 1 ${100 + Math.cos(Math.PI * 2.25) * 33} ${66 + Math.sin(Math.PI * 2.25) * 33}`} stroke={C.accent} strokeWidth={4} fill="none" />
+        <path d="M132.594 71.162A33 33 0 0 1 123.335 89.335" stroke={C.accent} strokeWidth={4} fill="none" />
         <path d="M100 66l18 -16" stroke={C.dark} strokeWidth={2.4} />
         <circle cx="100" cy="66" r="4" fill={C.dark} />
       </g>

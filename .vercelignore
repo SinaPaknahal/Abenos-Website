@@ -1,0 +1,12 @@
+.git
+.env
+.env.*
+.local-postgres
+.product-images
+.chat-attachments
+.npm-cache
+.next
+.next-dev
+dist-preview
+out
+node_modules

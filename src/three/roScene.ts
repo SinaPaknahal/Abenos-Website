@@ -35,19 +35,24 @@ const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
 export function createRoScene(canvas: HTMLCanvasElement, opts: RoSceneOptions) {
   const high = opts.quality === "high";
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: high ? "high-performance" : "low-power" });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: high, alpha: true, powerPreference: high ? "high-performance" : "low-power" });
   // pixel-ratio cap: crisp on desktop, affordable on phones (DPR 3 would be ~4x the pixels)
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, high ? 1.75 : 1.5));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, high ? 1.5 : 1.25));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = high;
+  renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.needsUpdate = high;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
-  const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environment = envTex;
+  const room = new RoomEnvironment();
+  const environment = pmrem.fromScene(room, 0.04, 0.1, 100, { size: high ? 128 : 64 });
+  room.dispose();
+  pmrem.dispose();
+  scene.environment = environment.texture;
   scene.environmentIntensity = 0.75;
 
   const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
@@ -409,7 +414,7 @@ export function createRoScene(canvas: HTMLCanvasElement, opts: RoSceneOptions) {
   const key = new THREE.DirectionalLight(0xfff1e0, 2.6);
   key.position.set(-4, 7.5, 5);
   key.castShadow = high;
-  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.mapSize.set(1024, 1024);
   Object.assign(key.shadow.camera, { left: -3, right: 3, top: 2.6, bottom: -1.6, near: 2, far: 16 });
   key.shadow.bias = -0.0003;
   key.shadow.normalBias = 0.025;
@@ -467,17 +472,21 @@ export function createRoScene(canvas: HTMLCanvasElement, opts: RoSceneOptions) {
   };
   const tmp = new THREE.Vector3();
   const camDir = new THREE.Vector3();
+  const camFlat = new THREE.Vector3();
+  const toPart = new THREE.Vector3();
+  const normal = new THREE.Vector3();
   const emitHotspots = () => {
     if (!opts.onHotspots) return;
-    const w = canvas.clientWidth, h = canvas.clientHeight;
+    const w = lastW, h = lastH;
     camera.getWorldDirection(camDir);
+    camFlat.copy(camera.position).setY(0).normalize();
     const out: HotspotScreen[] = [];
     for (const k of Object.keys(hotspotPts) as PartKey[]) {
       tmp.copy(hotspotPts[k]).add(root.position);
-      const toPt = tmp.clone().sub(camera.position).normalize();
+      toPart.copy(tmp).sub(camera.position).normalize();
       // treat a point as "front" when it faces the camera relative to skid centre
-      const n = tmp.clone().setY(0).normalize();
-      const front = n.dot(camera.position.clone().setY(0).normalize()) > -0.25 || toPt.dot(camDir) < 0;
+      normal.copy(tmp).setY(0).normalize();
+      const front = normal.dot(camFlat) > -0.25 || toPart.dot(camDir) < 0;
       tmp.project(camera);
       out.push({ key: k, x: ((tmp.x + 1) / 2) * w, y: ((1 - tmp.y) / 2) * h, front });
     }
@@ -514,6 +523,11 @@ export function createRoScene(canvas: HTMLCanvasElement, opts: RoSceneOptions) {
   /** pulse once, then hold a soft glow while the part is selected */
   const applyHighlight = (now: number) => {
     if (!highlight || highlight.done) return false;
+    if (opts.reducedMotion) {
+      setGlow(highlight.key, 0.12);
+      highlight.done = true;
+      return false;
+    }
     const t = Math.min((now - highlight.t0) / 900, 1);
     setGlow(highlight.key, 0.12 + Math.sin(t * Math.PI) * 0.22);
     if (t >= 1) highlight.done = true;
@@ -521,9 +535,8 @@ export function createRoScene(canvas: HTMLCanvasElement, opts: RoSceneOptions) {
   };
 
   // ---------------------------------------------------------------- camera + controls
-  const target = V(0, 0.05, 0);
-  const spherical = new THREE.Spherical().setFromVector3(home.clone().sub(target));
-  const FIT_RADIUS = 1.9; // bounding radius of the skid incl. piping (m)
+  const target = V(0, -0.11, 0);
+  const FIT_RADIUS = 2.55; // Leave room for the corners and outer piping at the default angle.
   let controls: OrbitControls | null = null;
   if (opts.interactive) {
     controls = new OrbitControls(camera, canvas);
@@ -535,7 +548,6 @@ export function createRoScene(canvas: HTMLCanvasElement, opts: RoSceneOptions) {
     controls.minPolarAngle = Math.PI * 0.3;
     controls.maxPolarAngle = Math.PI * 0.48;
     controls.target.copy(target);
-    controls.addEventListener("start", () => (lastInteract = performance.now()));
     controls.addEventListener("change", () => request());
   }
 
@@ -553,89 +565,49 @@ export function createRoScene(canvas: HTMLCanvasElement, opts: RoSceneOptions) {
     const hHalf = Math.atan(Math.tan(vHalf) * camera.aspect);
     const dist = FIT_RADIUS / Math.sin(Math.min(vHalf, hHalf * 1.08));
     const dir = camera.position.clone().sub(target).normalize();
-    spherical.radius = dist;
-    if (controls) {
-      camera.position.copy(target).add(dir.multiplyScalar(dist));
-      controls.update();
-    }
+    camera.position.copy(target).addScaledVector(dir, dist);
+    camera.lookAt(target);
+    controls?.update();
     if (shift) camera.setViewOffset(w, h, w * shift, 0, w, h);
     else camera.clearViewOffset();
     camera.updateProjectionMatrix();
     request();
   };
 
-  let raf = 0, running = false, visible = true, lastInteract = -1e9, disposed = false, needs = true, ready = false;
-  let start = 0, lastFrame = 0;
-  const intro = opts.reducedMotion ? 0 : 1600;
-  const minFrameMs = high ? 0 : 1000 / 32; // ~30 fps on phones and low-end devices
-  const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
-
-  function placeCamera(theta: number, radiusScale = 1) {
-    const s = spherical.clone();
-    s.theta += theta;
-    s.radius *= radiusScale;
-    camera.position.setFromSpherical(s).add(target);
-    camera.lookAt(target);
-  }
+  let raf = 0;
+  let inView = false;
+  let disposed = false;
+  let ready = false;
+  let dirty = false;
 
   function request() {
-    needs = true;
-    if (ready && !running && visible && !disposed) loop();
+    dirty = true;
+    if (ready && !raf && inView && !document.hidden && !disposed) {
+      raf = requestAnimationFrame(frame);
+    }
   }
 
   function frame(now: number) {
-    let animating = false;
-    const t = intro ? Math.min((now - start) / intro, 1) : 1;
-    if (t < 1) {
-      // small settle move only — the model is already complete when it appears
-      const e = easeOut(t);
-      placeCamera((1 - e) * 0.16, 1 + (1 - e) * 0.05);
-      animating = true;
-      if (controls && t + 0.0001 >= 1) controls.update();
-    } else if (controls) {
-      const idle = now - lastInteract > 3500;
-      controls.autoRotate = !opts.reducedMotion && idle;
-      controls.autoRotateSpeed = 0.3;
-      controls.update();
-      animating = controls.autoRotate || now - lastInteract < 1200;
-    } else if (!opts.reducedMotion) {
-      // touch devices: gentle sway around the hero angle (drag is off so the page scrolls)
-      placeCamera(Math.sin((now - start - intro) / 6000) * 0.2);
-      animating = true;
-    } else {
-      placeCamera(0);
+    if (disposed || !inView || document.hidden) {
+      raf = 0;
+      return;
     }
-    if (applyHighlight(now)) animating = true;
+    dirty = false;
+    controls?.update();
+    const glowing = applyHighlight(now);
     renderer.render(scene, camera);
     emitHotspots();
-    return animating;
-  }
-
-  function loop() {
-    running = true;
-    const tick = (now: number) => {
-      if (disposed || !visible) return void (running = false);
-      if (minFrameMs && now - lastFrame < minFrameMs && !needs) {
-        raf = requestAnimationFrame(tick);
-        return;
-      }
-      lastFrame = now;
-      const more = frame(now) || needs;
-      needs = false;
-      if (more) raf = requestAnimationFrame(tick);
-      else running = false;
-    };
-    raf = requestAnimationFrame(tick);
+    // OrbitControls emits a change during damping. A stationary camera needs no frames.
+    raf = dirty || glowing ? requestAnimationFrame(frame) : 0;
   }
 
   const io = new IntersectionObserver(([e]) => {
-    visible = e.isIntersecting && !document.hidden;
-    if (visible) request();
+    inView = e.isIntersecting;
+    if (inView) request();
   });
   io.observe(canvas);
   const onVis = () => {
-    visible = !document.hidden;
-    if (visible) request();
+    if (!document.hidden && inView) request();
   };
   document.addEventListener("visibilitychange", onVis);
   const ro = new ResizeObserver(resize);
@@ -643,21 +615,16 @@ export function createRoScene(canvas: HTMLCanvasElement, opts: RoSceneOptions) {
 
   setColors(opts.colors);
   resize();
-  placeCamera(intro ? 0.16 : 0, intro ? 1.05 : 1);
-
-  // Compile every shader and upload every texture while the canvas is still invisible,
-  // render twice (shadow map + final), and only then report ready. This is what stops
-  // parts from popping in one by one.
+  // Warm up the canvas before revealing it. Subsequent frames are demand-driven.
+  let startupFrame = 0;
   const finish = () => {
     if (disposed) return;
-    renderer.render(scene, camera);
-    renderer.render(scene, camera);
-    requestAnimationFrame(() => {
+    startupFrame = requestAnimationFrame(() => {
       if (disposed) return;
+      renderer.render(scene, camera);
+      emitHotspots();
       ready = true;
-      start = performance.now();
       opts.onReady?.();
-      request();
     });
   };
   const r = renderer as THREE.WebGLRenderer & { compileAsync?: (s: THREE.Object3D, c: THREE.Camera) => Promise<unknown> };
@@ -679,7 +646,6 @@ export function createRoScene(canvas: HTMLCanvasElement, opts: RoSceneOptions) {
       resize();
     },
     focus: (key: PartKey | null) => {
-      lastInteract = performance.now();
       if (highlight && highlight.key !== key) setGlow(highlight.key, 0);
       highlight = key ? { key, t0: performance.now(), done: false } : null;
       request();
@@ -687,6 +653,7 @@ export function createRoScene(canvas: HTMLCanvasElement, opts: RoSceneOptions) {
     dispose: () => {
       disposed = true;
       cancelAnimationFrame(raf);
+      cancelAnimationFrame(startupFrame);
       io.disconnect();
       ro.disconnect();
       document.removeEventListener("visibilitychange", onVis);
@@ -697,18 +664,12 @@ export function createRoScene(canvas: HTMLCanvasElement, opts: RoSceneOptions) {
       });
       geoCache.forEach((g) => g.dispose());
       mats.forEach((m) => m.dispose());
-      [gaugeTex, hmiTex, contactTex, envTex, ...texs].forEach((t) => t.dispose());
-      pmrem.dispose();
+      [gaugeTex, hmiTex, contactTex, ...texs].forEach((t) => t.dispose());
+      environment.dispose();
+      key.shadow.dispose();
+      shadowPlane.material.dispose();
+      contact.material.dispose();
       renderer.dispose();
     },
   };
-}
-
-export function webglAvailable() {
-  try {
-    const c = document.createElement("canvas");
-    return !!(window.WebGLRenderingContext && (c.getContext("webgl2") || c.getContext("webgl")));
-  } catch {
-    return false;
-  }
 }

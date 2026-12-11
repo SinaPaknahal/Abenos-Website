@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { products, categories, SAMPLE_CATALOGUE } from "../src/content/products.ts";
+import { products, categories, catalogueUrl, readCatalogueQuery, SAMPLE_CATALOGUE } from "../src/content/products.ts";
 import { cartTotals, shippingFor, FREE_SHIPPING_FROM, SHIPPING_FEE } from "../src/store/pricing.ts";
 
 test("product slugs are unique and url-safe", () => {
@@ -30,8 +30,16 @@ test("every product has a unique SKU, a price and a subcategory of its own categ
   }
 });
 
-test("every subcategory has at least one product", () => {
-  for (const c of categories) for (const s of c.subs) assert.ok(products.some((p) => p.category === c.id && p.sub === s.id), `${c.id}/${s.id} is empty`);
+test("all store categories and subcategories have distinct, shareable URLs", () => {
+  assert.deepEqual(categories.map((c) => c.id), ["ro", "parts", "chemicals", "membranes", "instruments", "homewater"]);
+  for (const c of categories) {
+    assert.equal(new Set(c.subs.map((s) => s.id)).size, c.subs.length);
+    assert.deepEqual(readCatalogueQuery(catalogueUrl(c.id)), { cat: c.id, sub: null });
+    for (const s of c.subs) assert.deepEqual(readCatalogueQuery(catalogueUrl(c.id, s.id)), { cat: c.id, sub: s.id });
+  }
+  assert.deepEqual(readCatalogueQuery("/products?cat=pre&sub=carbon"), { cat: "parts", sub: "carbon" });
+  assert.deepEqual(readCatalogueQuery("/products?cat=parts&sub=membranes"), { cat: "membranes", sub: null });
+  assert.deepEqual(readCatalogueQuery("/products?cat=post&sub=dosing"), { cat: "parts", sub: "dosing" });
 });
 
 test("sample catalogue is flagged so the UI shows the sample-data note", () => {

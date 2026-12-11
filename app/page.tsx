@@ -1,5 +1,8 @@
-import { HomeView } from "@/site/SiteShell";
+import { publicPageMetadata } from "@/site/seo.server";
+import { ImmersiveHome } from "@/templates/immersive/Home";
 
 export default function Page() {
-  return <HomeView />;
+  return <ImmersiveHome />;
 }
+
+export const generateMetadata = () => publicPageMetadata("/");

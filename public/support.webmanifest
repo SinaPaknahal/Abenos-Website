@@ -1,0 +1,13 @@
+{
+  "id": "/admin/",
+  "name": "پنل پشتیبانی آبنوس",
+  "short_name": "پشتیبانی آبنوس",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "/admin/?view=chat",
+  "scope": "/admin/",
+  "display": "standalone",
+  "theme_color": "#0c2032",
+  "background_color": "#f2f5f7",
+  "icons": [{ "src": "/support-icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

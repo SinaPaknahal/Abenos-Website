@@ -12,7 +12,7 @@ export function faNumber(n: number, opts?: Intl.NumberFormatOptions): string {
 
 /** Prices in Toman. Kept for future use; the site shows no prices today. */
 export function faPrice(toman: number): string {
-  return `${faNumber(toman)} تومان`;
+  return `${faNumber(toman * 10)} ریال`;
 }
 
 /** Normalise Arabic/Persian letter variants and digits for search matching. */

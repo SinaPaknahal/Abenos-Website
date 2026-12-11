@@ -1,8 +1,12 @@
+
+"use client";
+
+import { useSiteLanguage } from "@/lib/site-language";
 import type { ReactNode, SVGProps } from "react";
 
 type IconName =
   | "search" | "arrow" | "close" | "menu" | "plus" | "check" | "drop" | "doc"
-  | "phone" | "mail" | "pin" | "layers" | "swatch" | "chevron" | "rotate" | "clock"
+  | "phone" | "mail" | "pin" | "layers" | "swatch" | "chevron" | "rotate" | "clock" | "paperclip"
   | "cart" | "user" | "minus" | "trash" | "filter" | "truck" | "shield" | "lock" | "box" | "logout" | "sort" | "eye" | "eyeOff" | "edit";
 
 const paths: Record<IconName, ReactNode> = {
@@ -15,6 +19,7 @@ const paths: Record<IconName, ReactNode> = {
   check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
   drop: <path d="M12 3.5s-6 6.6-6 11a6 6 0 0 0 12 0c0-4.4-6-11-6-11Z" />,
   doc: <><path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10A.5.5 0 0 1 7 20V3.5Z" /><path d="M14 3.5V8h4M9.5 12.5h5M9.5 16h5" /></>,
+  paperclip: <path d="m8 13 6.5-6.5a2.1 2.1 0 0 1 3 3l-8 8a3.6 3.6 0 0 1-5.1-5.1l8.4-8.4a5 5 0 0 1 7.1 7.1l-9 9" />,
   phone: <path d="M6.5 3.5h3l1.5 4-2 1.2a11 11 0 0 0 6.3 6.3l1.2-2 4 1.5v3a2 2 0 0 1-2 2A16.5 16.5 0 0 1 4.5 5.5a2 2 0 0 1 2-2Z" />,
   mail: <><rect x="3.5" y="5.5" width="17" height="13" rx="1.5" /><path d="m4 7 8 6 8-6" /></>,
   pin: <><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11Z" /><circle cx="12" cy="10" r="2.3" /></>,
@@ -40,6 +45,7 @@ const paths: Record<IconName, ReactNode> = {
 };
 
 export function Icon({ name, size = 18, ...rest }: { name: IconName; size?: number } & SVGProps<SVGSVGElement>) {
+  const { t } = useSiteLanguage();
   return (
     <svg
       width={size}
@@ -53,15 +59,16 @@ export function Icon({ name, size = 18, ...rest }: { name: IconName; size?: numb
       aria-hidden="true"
       {...rest}
     >
-      {paths[name]}
+      {t(paths[name])}
     </svg>
   );
 }
 
 /** Logo placeholder: a neutral mark + wordmark. Replace with the official logo files. */
 export function Logo({ compact = false }: { compact?: boolean }) {
+  const { t } = useSiteLanguage();
   return (
-    <span className="logo" title="جای لوگوی رسمی آبنوس">
+    <span className="logo" title={t("جای لوگوی رسمی آبنوس")}>
       <svg className="logo__mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
         <rect x="1" y="1" width="38" height="38" rx="9" stroke="currentColor" strokeWidth="1.5" strokeDasharray="3 3" />
         <path d="M20 9s-7.5 8.2-7.5 13.5a7.5 7.5 0 0 0 15 0C27.5 17.2 20 9 20 9Z" fill="currentColor" />
@@ -69,7 +76,7 @@ export function Logo({ compact = false }: { compact?: boolean }) {
       </svg>
       {!compact && (
         <span>
-          <span className="logo__word">آبنوس</span>
+          <span className="logo__word">{t("آبنوس")}</span>
           <span className="logo__latin">ABNOOS</span>
         </span>
       )}
@@ -79,11 +86,12 @@ export function Logo({ compact = false }: { compact?: boolean }) {
 
 /** Intentionally empty product image slot with a fixed aspect ratio. */
 export function ImagePh({ ratio = "4 / 3", label = "تصویر محصول", hint }: { ratio?: string; label?: string; hint?: string }) {
+  const { t } = useSiteLanguage();
   return (
-    <div className="img-ph" style={{ ["--ar" as string]: ratio }} role="img" aria-label={`${label} (جای تصویر)`}>
+    <div className="img-ph" style={{ ["--ar" as string]: ratio }} role="img" aria-label={t("{{0}} (جای تصویر)", t(label))}>
       <span className="img-ph__label">
-        <span>{label}</span>
-        {hint && <span className="latin">{hint}</span>}
+        <span>{t(label)}</span>
+        {hint && <span className="latin">{t(hint)}</span>}
       </span>
     </div>
   );
@@ -95,10 +103,11 @@ export function ImagePh({ ratio = "4 / 3", label = "تصویر محصول", hint
  * visitors see the text without brackets, with a dashed underline marking it as content to come.
  */
 export function Ph({ children }: { children: ReactNode }) {
+  const { t } = useSiteLanguage();
   const text = typeof children === "string" ? children.replace(/^\s*\[\s*|\s*\]\s*$/g, "") : children;
   return (
-    <em className="ph" title="این بخش پس از دریافت اطلاعات رسمی شرکت تکمیل می‌شود">
-      {text}
+    <em className="ph" title={t("این بخش پس از دریافت اطلاعات رسمی شرکت تکمیل می‌شود")}>
+      {t(text)}
     </em>
   );
 }
@@ -116,16 +125,17 @@ export function SectionHead({
   action?: ReactNode;
   id?: string;
 }) {
+  const { t } = useSiteLanguage();
   return (
     <header className={`section-head${action ? " section-head--split" : ""}`}>
       <div className="stack" style={{ gap: "var(--s-3)" }}>
-        {eyebrow && <span className="eyebrow">{eyebrow}</span>}
+        {eyebrow && <span className="eyebrow">{t(eyebrow)}</span>}
         <h2 className="h-1" id={id}>
-          {title}
+          {t(title)}
         </h2>
-        {lead && <p className="lead">{lead}</p>}
+        {lead && <p className="lead">{t(lead)}</p>}
       </div>
-      {action}
+      {t(action)}
     </header>
   );
 }

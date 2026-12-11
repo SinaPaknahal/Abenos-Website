@@ -9,10 +9,11 @@ import { createContext, useContext, type AnchorHTMLAttributes, type MouseEvent }
 export type NavApi = {
   path: string; // current pathname, e.g. "/products/industrial-ro"
   push: (to: string) => void;
+  replace: (to: string) => void;
   hrefFor: (to: string) => string;
 };
 
-const NavContext = createContext<NavApi>({ path: "/", push: () => {}, hrefFor: (t) => t });
+const NavContext = createContext<NavApi>({ path: "/", push: () => {}, replace: () => {}, hrefFor: (t) => t });
 
 export const NavProvider = NavContext.Provider;
 export const useNav = () => useContext(NavContext);
@@ -29,6 +30,7 @@ type LinkProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href"> & { to: s
 
 export function NavLink({ to, onClick, ...rest }: LinkProps) {
   const nav = useNav();
+  if (to.startsWith("https://")) return <a {...rest} href={to} onClick={onClick} />;
   const current = to === nav.path || (to !== "/" && !to.includes("#") && nav.path.startsWith(to));
   return (
     <a

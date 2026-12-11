@@ -17,7 +17,7 @@ const result = await build({
   outdir: "out",
   alias: { "@": path.join(root, "src") },
   define: { "process.env.NODE_ENV": '"production"' },
-  loader: { ".css": "css" },
+  loader: { ".css": "css", ".webp": "dataurl" },
   logLevel: "warning",
   logOverride: { "unsupported-css-nesting": "silent" },
 });
@@ -31,7 +31,7 @@ const html = `<meta charset="utf-8">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@200..900&family=Lalezar&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@200..900&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>${css}</style>
 <div id="root"></div>
 <script>${safeJs}</script>

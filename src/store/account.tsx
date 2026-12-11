@@ -6,6 +6,7 @@
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { drop, load, save } from "./persist";
+import type { ProformaTemplate } from "@/site/storeControl";
 
 const USER_KEY = "abnoos.user.v1";
 const ORDERS_KEY = "abnoos.orders.v1";
@@ -21,9 +22,13 @@ export type Order = {
   vat: number;
   total: number;
   status: "review" | "proforma" | "paid" | "shipped";
-  address: { city: string; line: string; postal: string; receiver: string; phone: string };
+  address: { province?: string; city: string; line: string; postal: string; receiver: string; phone: string };
   shippingMethod: string;
   payment: string;
+  discount?: number;
+  buyer?: string;
+  taxPercent?: number;
+  template?: ProformaTemplate;
 };
 
 type AccountApi = {
@@ -51,7 +56,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     setUser(load<User | null>(USER_KEY, null));
-    setOrders(load<Order[]>(ORDERS_KEY, []));
+    setOrders(load<Order[]>(ORDERS_KEY, []).filter((order) => order.status !== "proforma" && order.payment !== "proforma"));
     setReady(true);
   }, []);
   useEffect(() => {
