@@ -476,10 +476,14 @@
 
 /* Palayesh home */
 .site-header:is([data-home], .site-header--shop) {
+  top: 0;
+  padding-block-start: env(safe-area-inset-top, 0px);
   background: #041f40;
   color: white;
   border-color: #b6dafe22;
 }
+.site-header:is([data-home], .site-header--shop) .logo__mark { color: var(--c-accent); }
+.site-header:is([data-home], .site-header--shop) .logo__latin { color: #c5d6e3; }
 .site-header[data-home]:not([data-scrolled]) { background: linear-gradient(90deg,#03193188,#041f4077); }
 .site-header:is([data-home], .site-header--shop) .site-header__inner { width: 93%; max-width: 1540px; justify-content: space-between; min-height: clamp(68px,6vw,92px); }
 

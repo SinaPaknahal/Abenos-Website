@@ -93,7 +93,7 @@ export function Header() {
       >
         <div className="container site-header__inner">
           <NavLink to="/" className="site-header__logo" aria-label={t("آبنوس، صفحه اصلی")}>
-            <Logo fullName={isShop} />
+            <Logo fullName={isHome || isShop} />
           </NavLink>
           {isShop ? (
             <nav className="shop-header-nav" aria-label={t("منوی اصلی")}>
