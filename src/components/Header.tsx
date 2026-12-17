@@ -30,6 +30,15 @@ function LanguageFlag({ language }: { language: HeaderLanguage }) {
   );
 }
 
+const homeNav = [
+  { label: "صفحه اصلی", to: "/" },
+  { label: "محصولات", to: "/products" },
+  { label: "پروژه‌ها", to: "/projects" },
+  { label: "درباره ما", to: "/about" },
+  { label: "خدمات", to: "/#water-solutions" },
+  { label: "تماس با ما", to: "/#contact" },
+];
+
 export function Header() {
   const { openSearch, openInquiry } = useSiteUI();
   const { path } = useNav();
@@ -84,7 +93,7 @@ export function Header() {
       >
         <div className="container site-header__inner">
           <NavLink to="/" className="site-header__logo" aria-label={t("آبنوس، صفحه اصلی")}>
-            <Logo />
+            <Logo fullName={isShop} />
           </NavLink>
           {isShop ? (
             <nav className="shop-header-nav" aria-label={t("منوی اصلی")}>
@@ -95,10 +104,10 @@ export function Header() {
             </nav>
           ) : (
             <nav className="site-nav" aria-label={t("منوی اصلی")}>
-              {nav.map((n) => n.to === "/products" ? (
-                <StoreNavigation key={n.to} label={n.label} language={language} />
+              {(isHome ? homeNav : nav).map((n) => n.to === "/products" ? (
+                <StoreNavigation key={n.to} label={isHome && language !== "fa" ? "فروشگاه" : n.label} language={language} />
               ) : (
-                <NavLink key={n.to} to={n.to}>{t(n.label)}</NavLink>
+                <NavLink key={n.to} to={n.to}>{isHome && language !== "fa" && n.to === "/" ? t("خانه") : t(n.label)}</NavLink>
               ))}
             </nav>
           )}
@@ -116,7 +125,7 @@ export function Header() {
               menu.querySelector("summary")?.focus();
             }}>
               <summary aria-label={`${t("زبان")} · ${headerLanguages[language].name}`}>
-                <span className="header-language__mark"><LanguageFlag language={language} /></span>
+                {(isHome || isShop) && language === "fa" && <span className="palayesh-language">فارسی | EN ◎</span>}<span className="header-language__mark"><LanguageFlag language={language} /></span>
                 <bdi className="header-language__name" aria-hidden="true">{headerLanguages[language].name}</bdi>
                 <bdi className="header-language__short" aria-hidden="true">{headerLanguages[language].short}</bdi>
                 <Icon name="chevron" size={12} aria-hidden="true" />

@@ -65,7 +65,7 @@ export function Icon({ name, size = 18, ...rest }: { name: IconName; size?: numb
 }
 
 /** Logo placeholder: a neutral mark + wordmark. Replace with the official logo files. */
-export function Logo({ compact = false }: { compact?: boolean }) {
+export function Logo({ compact = false, fullName = false }: { compact?: boolean; fullName?: boolean }) {
   const { t } = useSiteLanguage();
   return (
     <span className="logo" title={t("جای لوگوی رسمی آبنوس")}>
@@ -76,8 +76,8 @@ export function Logo({ compact = false }: { compact?: boolean }) {
       </svg>
       {!compact && (
         <span>
-          <span className="logo__word">{t("آبنوس")}</span>
-          <span className="logo__latin">ABNOOS</span>
+          <span className="logo__word">{fullName ? t("آبنوس پالایش") : t("آبنوس")}</span>
+          <span className="logo__latin">{fullName ? "ABNOOS PALAYESH" : "ABNOOS"}</span>
         </span>
       )}
     </span>

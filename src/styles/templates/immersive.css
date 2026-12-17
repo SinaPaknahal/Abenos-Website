@@ -473,3 +473,142 @@
   .t1-industries .t1-ind { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .t1-industries .t1-ind svg { flex: 0 0 auto; }
 }
+
+/* Palayesh home */
+.site-header:is([data-home], .site-header--shop) {
+  background: #041f40;
+  color: white;
+  border-color: #b6dafe22;
+}
+.site-header[data-home]:not([data-scrolled]) { background: linear-gradient(90deg,#03193188,#041f4077); }
+.site-header:is([data-home], .site-header--shop) .site-header__inner { width: 93%; max-width: 1540px; justify-content: space-between; min-height: clamp(68px,6vw,92px); }
+
+.site-header:is([data-home], .site-header--shop) .site-nav { margin: 0; }
+.site-header:is([data-home], .site-header--shop) .site-nav :is(a,summary).shop-menu__trigger,
+.site-header:is([data-home], .site-header--shop) .site-nav > a { color: white; font-size: clamp(13px,1vw,17px); font-weight: 650; }
+.site-header:is([data-home], .site-header--shop) .site-nav > a::after { background: #ffd128; box-shadow: 0 0 8px #ffc600; height: 3px; bottom: -5px; }
+.site-header:is([data-home], .site-header--shop) .site-actions :is(.btn--inquiry,kbd,.label),
+.site-header:is([data-home], .site-header--shop) summary:has(.palayesh-language) > :not(.palayesh-language) { display:none; }
+.site-header:is([data-home], .site-header--shop) .site-actions { gap: clamp(8px,1.3vw,22px); }
+.site-header:is([data-home], .site-header--shop) .site-actions :is(.search-trigger,.header-language summary,.site-header--shop .btn--icon) {
+  display:flex; background:#032042aa; border-radius:40px; min-height:36px; height:36px; padding: 0 10px; color:white; border:0;
+}
+.site-header:is([data-home], .site-header--shop) .site-actions button.menu-toggle { order:3; border-radius:40px; min-height:36px; height:36px; padding:0; background:#032042aa; color:#ffd124; border:1px solid; width:50px; }
+.site-header:is([data-home], .site-header--shop) .site-actions .search-trigger { order:2; width:36px; padding:0; justify-content:center; }
+.site-header:is([data-home], .site-header--shop) .site-actions .menu-toggle:hover { background:#134776; }
+.site-header:is([data-home], .site-header--shop) .header-language ul { color:var(--c-text); }
+.palayesh {
+  --gold:#ffd021;
+  color:white;
+  background: radial-gradient(ellipse at 50% 105%, #185999 0%, transparent 58%),linear-gradient(180deg,#031f40,#073261 77%,#12518f);
+  overflow:hidden;
+  min-height: 100svh;
+  display:grid;
+  grid-template-rows: 1fr auto;
+}
+.palayesh-stage { position:relative; isolation:isolate; display:flex; align-items:center; min-height: max(410px,36vw); padding-top:4vw; }
+.palayesh-machine {
+  position:absolute; z-index:-1; left:0; top:0; width:62%; height:106%;
+  background:url('/palayesh-ro.jpg') center bottom / 108% 100% no-repeat;
+  mask-image:linear-gradient(to right,black 73%,transparent 99%),linear-gradient(black 80%,transparent);
+  mask-composite:intersect;
+}
+.palayesh-stage::before {
+  content:"";
+  position:absolute;
+  inset:0 0 -10%;
+  z-index:-2;
+  background:
+    linear-gradient(180deg,#03224999,transparent 35%),
+    linear-gradient(90deg,#0b427756 0%,#052e5c70 34%,#04264fec 61%,#032449b8 100%),
+    url('/palayesh-hall.webp') center / 100% 100% no-repeat;
+  mask-image:linear-gradient(black 80%,transparent);
+}
+html[dir=ltr] .palayesh-stage::before { transform:scaleX(-1); }
+.palayesh-copy { width:47%; text-align:center; padding-inline:2%; text-shadow:0 3px 8px #001531; }
+.palayesh-copy h1 {
+  font-size:clamp(38px,4.55vw,88px); font-weight:950; line-height:1.26;
+  background:linear-gradient(#fff 12%,#acc8e6 42%,white 60%,#a7c3e3 90%);
+  background-clip:text; color:transparent; text-shadow:none;
+  filter:drop-shadow(0 2px 0 #738bab) drop-shadow(0 6px 5px #000b);
+}
+.palayesh-copy h1 span { display:block; }
+.palayesh-copy p { margin:1.25vw auto 2vw; font-weight:650; color:#cee1f8; font-size:clamp(15px,1.57vw,28px); }
+.palayesh-actions { display:flex; gap:1.6vw; justify-content:center; }
+.palayesh-actions > * {
+  display:inline-flex; align-items:center; justify-content:center; gap:10px; font-size:clamp(13px,1vw,18px);
+  border:1.5px solid white; border-radius:40px; color:white; background:#021a39a8; font-weight:700; padding:8px 1.45vw; cursor:pointer;
+}
+.palayesh-actions button { border-color:var(--gold); box-shadow:0 0 12px #ffc90033; }
+.palayesh-actions button svg { color:var(--gold); }
+.palayesh-actions > :hover { background:#125389; }
+.palayesh-products { position:relative; text-align:center; padding-bottom:4.5vw; }
+.palayesh-products h2 { display:flex; align-items:center; justify-content:center; gap:2vw; font-size:clamp(22px,1.9vw,36px); font-weight:850; }
+.palayesh-products h2::before,.palayesh-products h2::after { content:""; width:16vw; height:1px; background:linear-gradient(90deg,#fff,transparent); }
+.palayesh-products h2::after { transform:scaleX(-1); }
+.palayesh-products p { font-size:clamp(13px,1vw,19px); margin:3px 0 1vw; }
+.palayesh-cards { display:grid; grid-template-columns:repeat(3,1fr); gap:1.6vw; width:83%; margin:auto; }
+.palayesh-card {
+  position:relative; aspect-ratio:340/131; border-radius:1.2vw; overflow:hidden; box-shadow:0 9px 23px #00143266;
+  background:url('/palayesh-reference.jpg') 12% 90.2% / 381% auto no-repeat; transition:transform .2s;
+}
+.palayesh-card[data-category="parts"] { background-position-x:50.1%; }
+.palayesh-card[data-category="membranes"] { background-position-x:87.8%; }
+.palayesh-card:hover { transform:translateY(-4px); }
+.palayesh-card span {
+  position:absolute; bottom:0; right:0; min-width:54%; height:46%; padding:0 1vw;
+  display:grid; direction:rtl; align-content:center; align-items:center; column-gap:.8vw; grid-template-columns:auto 1fr;
+  background:linear-gradient(90deg,transparent,#04224bfF 21%,#04224b); text-align:right; font-size:1.04vw;
+}
+.palayesh-card[data-category="parts"] span { min-width:67%; }
+.palayesh-card svg { grid-row:span 2; border:2px solid; border-radius:50%; color:var(--gold); width:2.1vw; height:2.1vw; padding:4px; }
+.palayesh-card small { font-size:.8em; }
+.palayesh-call { position:fixed; bottom:22px; left:22px; display:grid; place-items:center; z-index:40; width:58px; height:58px; background:#032b58; color:var(--gold); border-radius:50%; box-shadow:0 1px 5px #6ab0ed88; }
+.palayesh-call svg { fill:currentColor; }
+body:has(.palayesh) .support-chat-toggle[aria-expanded=false] { display:flex; justify-content:center; gap:7px; color:#062952; background:white; width:auto; padding:4px 6px 4px 13px; border-radius:40px; height:43px; }
+body:has(.palayesh) .support-chat-toggle[aria-expanded=false] svg { background:#082c55; color:#ffcd19; border-radius:50%; padding:4px; }
+html[lang=fa] body:has(.palayesh) .support-chat-toggle[aria-expanded=false]::after { content:"مشاوره آنلاین"; width:44px; font-size:12px; line-height:1.2; font-weight:800; }
+html[dir=ltr] .palayesh-machine { left:auto; right:0; mask-image:linear-gradient(to left,black 73%,transparent),linear-gradient(black 80%,transparent); }
+html[dir=ltr] .palayesh-call { left:auto; right:22px; }
+html[dir=ltr] .palayesh-copy h1 { font-size:3.4vw; }
+@media(max-width:1000px){
+  .palayesh-machine { height:min(56vw,100%); top:auto; bottom:0; mask-image:linear-gradient(to right,black 73%,transparent),linear-gradient(transparent,black 15% 80%,transparent); }
+  .palayesh-cards { width:94%; }
+  .palayesh-card span { font-size:1.26vw; }
+  .palayesh-products { padding-bottom:85px; }
+}
+@media(max-width:760px){
+  .site-header:is([data-home], .site-header--shop) .site-header__inner { gap:4px; }
+    .site-header:is([data-home], .site-header--shop) .site-actions { gap:4px; }
+  .site-header:is([data-home], .site-header--shop) .site-actions .menu-toggle { width:38px; padding:4px; }
+  .site-header:is([data-home], .site-header--shop) .site-actions .header-language summary { padding:0 5px; font-size:11px; }
+  .palayesh-stage { flex-direction:column; padding:92px 0 22px; }
+  .palayesh-copy { width:100%; padding-inline:4%; }
+  .palayesh .palayesh-copy h1 { font-size:clamp(30px,8.4vw,48px); }
+  .palayesh-copy p { margin:12px auto 18px; font-size:clamp(13px,3.8vw,17px); }
+  .palayesh-actions { gap:10px; }
+  .palayesh-actions > * { padding:9px 12px; font-size:12px; gap:6px; }
+  .palayesh-machine,html[dir=ltr] .palayesh-machine { position:relative; order:2; width:100%; height:58vw; margin-top:10px; mask-image:linear-gradient(transparent,black 17% 80%,transparent); }
+  .palayesh-stage::before {
+    inset:0;
+    background:
+      linear-gradient(180deg,#031e3f99,#032249ec 35%,#072e5780 70%,transparent),
+      url('/palayesh-hall.webp') 58% center / cover no-repeat;
+  }
+  .palayesh-cards { width:min(90%,440px); grid-template-columns:1fr; gap:14px; }
+  .palayesh-products p { margin-bottom:16px; }
+  .palayesh-card { border-radius:15px; }
+  .palayesh-card span { padding-inline:12px; gap:0 10px; font-size:clamp(12px,3.55vw,16px); }
+  .palayesh-card svg { width:26px; height:26px; }
+  .palayesh-call { width:46px; height:46px; bottom:16px; left:16px; }
+}
+
+html:has(nextjs-portal) .palayesh-call { left:64px; bottom:10px; width:46px; height:46px; }
+.palayesh-card { border:1px solid #b6dafe77; }
+@media(min-width:1001px) {
+  .palayesh-machine {
+    width:56%; height:33vw; top:auto; bottom:-5%;
+    mask-image:linear-gradient(to right,black 79%,transparent),linear-gradient(transparent,black 21% 83%,transparent);
+  }
+  .palayesh-actions { padding-bottom:1vw; }
+}

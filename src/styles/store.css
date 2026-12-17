@@ -822,3 +822,38 @@ fieldset.st-panel > legend + * { clear: both; }
 .st-registration-terms summary { color: var(--c-secondary); cursor: pointer; }
 .st-registration-terms p { margin-block: 8px; }
 .project-case__description { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.site-header.site-header--shop {
+  background: #041f40;
+  border-color: #b6dafe22;
+}
+.site-header.site-header--shop .site-header__inner {
+  justify-content: flex-start;
+  gap: clamp(8px, 1.4vw, 22px);
+}
+.site-header.site-header--shop .site-actions {
+  margin-inline-start: auto;
+  gap: 4px;
+}
+.site-header.site-header--shop .site-actions .btn--icon { width: 38px; padding: 0; }
+.site-header--shop .logo__word { white-space: nowrap; }
+.site-header--shop .shop-header-nav { border: 0; padding: 0; }
+.site-header--shop .shop-header-nav a { position: relative; color: white; }
+.site-header--shop .shop-header-nav a.shop-header-nav__store { background: transparent; }
+.shop-header-nav__store::after {
+  content: "";
+  position: absolute;
+  inset-inline: 8px;
+  inset-block-end: 0;
+  height: 3px;
+  background: #ffd128;
+  box-shadow: 0 0 8px #ffc600;
+}
+@media (max-width: 480px) {
+  .site-header.site-header--shop .site-header__inner,
+  .site-header.site-header--shop .site-actions { gap: 4px; }
+  .site-header.site-header--shop .site-actions .btn--icon { width: 36px; padding: 0; }
+  .site-header--shop .logo__mark { width: 28px; height: 28px; }
+  .site-header--shop .logo__word { font-size: .9rem; }
+  .site-header--shop .logo > span { display: block; }
+}

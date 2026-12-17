@@ -7,7 +7,7 @@ import { ProductCard } from "@/components/ProductCard";
 import { ProductShowcase } from "@/components/ProductShowcase";
 import { AutoDisplay } from "@/components/AutoDisplay";
 import { AparatGallery } from "@/components/AparatGallery";
-import { RoHero3D } from "@/components/RoHero3D";
+import { catalogueUrl } from "@/content/products";
 import { useSiteUI } from "@/components/overlays";
 import { ContactBlock } from "@/site/ContactBlock";
 import { Icon, SectionHead } from "@/components/ui";
@@ -19,37 +19,34 @@ export function ImmersiveHome() {
   const { openInquiry } = useSiteUI();
   return (
     <>
-      <section className="t1-hero on-deep" aria-labelledby="t1-title">
-        <div className="container t1-hero__grid">
-          <div className="t1-hero__content">
-            <span className="eyebrow t1-hero__eyebrow">
-              <span className="t1-pulse" aria-hidden="true" />{t("اسمز معکوس صنعتی")}<span className="latin">Reverse Osmosis</span>
-            </span>
-            <h1 id="t1-title" className="t1-hero__title">
-              <span>{t("آب خالص،")}</span>
-              <span>{t("با دقت مهندسی.")}</span>
-            </h1>
-            <p className="t1-hero__lead">{t(company.intro)}</p>
-            <div className="t1-hero__ctas">
-              <button className="btn btn--accent" onClick={() => openInquiry({ kind: "consult" })}>{t("درخواست مشاوره فنی")}</button>
-              <NavLink to="/products" className="btn btn--outline">{t("مشاهده محصولات") + " "}<Icon name="arrow" size={16} className="arrow" />
-              </NavLink>
+      <section className="palayesh" aria-labelledby="t1-title">
+        <div className="palayesh-stage">
+          <div className="palayesh-machine" role="img" aria-label={t("دستگاه تصفیه آب صنعتی")} />
+          <div className="palayesh-copy">
+            <h1 id="t1-title"><span>{t("آبنوس؛")}</span>{t("آبی با دقت مهندسی")}</h1>
+            <p>{t("تخصص ما، افزایش کیفیت اولین نیاز بشر می‌باشد.")}</p>
+            <div className="palayesh-actions">
+              <button onClick={() => openInquiry({ kind: "consult" })}><Icon name="arrow" />{t("دریافت مشاوره")}</button>
+              <NavLink to="/products"><Icon name="eye" />{t("مشاهده محصولات")}</NavLink>
             </div>
           </div>
-          <div className="t1-hero__stage">
-            <RoHero3D />
+        </div>
+        <div className="palayesh-products">
+          <h2>{t("محصولات ما")}</h2>
+          <p>{t("راهکارهای جامع تصفیه و شیرین‌سازی آب")}</p>
+          <div className="palayesh-cards">
+            {([
+              ["ro", "دستگاه‌های RO", "با بالاترین راندمان"],
+              ["parts", "سیستم‌های پیش‌تصفیه", "برای کیفیت بهتر"],
+              ["membranes", "ممبران و قطعات", "با ضمانت اصالت کالا"],
+            ] as const).map(([category, title, caption]) => (
+              <NavLink key={category} to={catalogueUrl(category)} className="palayesh-card" data-category={category}>
+                <span><Icon name="chevron" size={16} /><strong>{t(title)}</strong><small>{t(caption)}</small></span>
+              </NavLink>
+            ))}
           </div>
         </div>
-        <div className="container">
-          <ol className="t1-hero__train" aria-label={t("مراحل تصفیه")}>
-            {process.map((p, i) => (
-              <li key={p.key} className="t1-train__step">
-                <span className="num">{faDigits(i + 1)}</span>
-                <span>{t(p.title)}</span>
-              </li>
-            ))}
-          </ol>
-        </div>
+        <a className="palayesh-call" href={company.contact.phoneHref} aria-label={t("تماس با ما")}><Icon name="phone" size={30} /></a>
       </section>
 
       <AparatGallery />
