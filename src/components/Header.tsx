@@ -125,7 +125,7 @@ export function Header() {
               menu.querySelector("summary")?.focus();
             }}>
               <summary aria-label={`${t("زبان")} · ${headerLanguages[language].name}`}>
-                {(isHome || isShop) && language === "fa" && <span className="palayesh-language">فارسی | EN ◎</span>}<span className="header-language__mark"><LanguageFlag language={language} /></span>
+                {isShop && language === "fa" && <span className="palayesh-language">فارسی | EN ◎</span>}<span className="header-language__mark"><LanguageFlag language={language} /></span>
                 <bdi className="header-language__name" aria-hidden="true">{headerLanguages[language].name}</bdi>
                 <bdi className="header-language__short" aria-hidden="true">{headerLanguages[language].short}</bdi>
                 <Icon name="chevron" size={12} aria-hidden="true" />

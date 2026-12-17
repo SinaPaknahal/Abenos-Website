@@ -484,6 +484,9 @@
 }
 .site-header:is([data-home], .site-header--shop) .logo__mark { color: var(--c-accent); }
 .site-header:is([data-home], .site-header--shop) .logo__latin { color: #c5d6e3; }
+.site-header[data-home] .site-header__logo { flex: none; }
+.site-header[data-home] .logo__word,
+.site-header[data-home] .logo__latin { white-space: nowrap; }
 .site-header[data-home]:not([data-scrolled]) { background: linear-gradient(90deg,#03193188,#041f4077); }
 .site-header:is([data-home], .site-header--shop) .site-header__inner { width: 93%; max-width: 1540px; justify-content: space-between; min-height: clamp(68px,6vw,92px); }
 
@@ -501,6 +504,27 @@
 .site-header:is([data-home], .site-header--shop) .site-actions .search-trigger { order:2; width:36px; padding:0; justify-content:center; }
 .site-header:is([data-home], .site-header--shop) .site-actions .menu-toggle:hover { background:#134776; }
 .site-header:is([data-home], .site-header--shop) .header-language ul { color:var(--c-text); }
+.site-header[data-home] .site-actions :is(.header-language summary, .search-trigger, button.menu-toggle) {
+  min-height: 44px;
+  border-radius: 12px;
+  background: #102a4b;
+  border: 1px solid #88b1d066;
+}
+.site-header[data-home] .site-actions :is(.search-trigger, button.menu-toggle) { width: 44px; }
+.site-header[data-home] .site-actions button.menu-toggle { border-color: #ffd1249c; }
+.site-header[data-home] .site-actions .header-language summary { padding-inline: 8px; font-size: .82rem; }
+.site-header[data-home] .header-language summary > svg:last-child { color: #b6dafe; }
+.site-header[data-home] .site-actions :is(.header-language summary, .search-trigger, button.menu-toggle):hover {
+  background: #1b426b;
+}
+@media (max-width: 380px) {
+  .site-header[data-home] .header-language__mark { display: none; }
+  .site-header[data-home] .site-actions :is(.search-trigger, button.menu-toggle) { width: 40px; }
+}
+@media (min-width: 381px) {
+  .site-header[data-home] .header-language__name { display: inline; }
+  .site-header[data-home] .header-language__short { display: none; }
+}
 .palayesh {
   --gold:#ffd021;
   color:white;
@@ -582,6 +606,11 @@ html[dir=ltr] .palayesh-copy h1 { font-size:3.4vw; }
   .palayesh-products { padding-bottom:85px; }
 }
 @media(max-width:760px){
+  .site-header[data-home] .logo { gap: 6px; }
+  .site-header[data-home] .logo__mark { width: 28px; height: 28px; }
+  .site-header[data-home] .logo__word { font-size: clamp(.85rem, 3.8vw, 1.15rem); }
+  .site-header[data-home] .logo__latin { font-size: .49rem; letter-spacing: .1em; }
+  .site-header[data-home] .site-actions .search-trigger svg { flex: none; width: 17px; height: 17px; }
   .site-header:is([data-home], .site-header--shop) .site-header__inner { gap:4px; }
     .site-header:is([data-home], .site-header--shop) .site-actions { gap:4px; }
   .site-header:is([data-home], .site-header--shop) .site-actions .menu-toggle { width:38px; padding:4px; }
