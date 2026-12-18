@@ -23,7 +23,7 @@ export async function saveStoreSettings(form: FormData) {
   }
   const previous = await readStoreSettings();
   const settings: StoreSettings = {
-    scheduled: form.has("scheduled"), suspended: form.has("suspended"), requireConfirmation: form.has("requireConfirmation"),
+    scheduled: form.has("scheduled"), suspended: form.get("salesMode") === "closed", forceOpen: form.get("salesMode") === "open", requireConfirmation: form.has("requireConfirmation"),
     opens, closes, days: [...new Set(days)], holidays: [...new Set(holidays)],
     confirmedDate: form.get("operation") === "confirm" ? localTehranTime().date : previous.confirmedDate,
   };

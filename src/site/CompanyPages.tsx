@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Icon } from "@/components/ui";
 import { companyFaqs } from "@/content/site";
 import { useSiteLanguage } from "@/lib/site-language";
@@ -45,25 +46,29 @@ function OrgBranches({ nodes }: { nodes: OrgNode[] }) {
 
 function AboutOrgChart() {
   const { t } = useSiteLanguage();
+  const [active, setActive] = useState(0);
+  const department = orgDepartments[active];
   return <section className="about-org" aria-labelledby="about-org-title">
     <h2 className="h-2" id="about-org-title">{t("چارت سازمانی")}</h2>
     <ul className="about-org__tree">
       <li>
         <div className="about-org__root"><Icon name="user" size={22} />{t("مدیرعامل")}</div>
         <ul className="about-org__departments">
-          {orgDepartments.map(({ title, reports }, index) => <li key={title}>
-            <details className="about-org__department" name="about-org-department" open={index === 0}>
-              <summary>
+          {orgDepartments.map(({ title }, index) => <li key={title}>
+            <button type="button" className="about-org__department about-org__selector"
+              aria-pressed={active === index} aria-controls="about-org-reports" onClick={() => setActive(index)}>
                 <span className="about-org__department-icon">
                   <Icon name={index === 0 ? "layers" : index === 1 ? "doc" : "drop"} size={22} />
                 </span>
                 <span>{t(title)}</span>
                 <Icon className="about-org__chevron" name="chevron" size={16} />
-              </summary>
-              {reports && <OrgBranches nodes={reports} />}
-            </details>
+            </button>
           </li>)}
         </ul>
+        <section className="about-org__reports" id="about-org-reports" aria-labelledby="about-org-active">
+          <h3 id="about-org-active">{t(department.title)}</h3>
+          {department.reports && <OrgBranches nodes={department.reports} />}
+        </section>
       </li>
     </ul>
   </section>;
@@ -71,7 +76,7 @@ function AboutOrgChart() {
 
 export function AboutView({ copy }: { copy?: { aboutLead?: string; aboutDetails?: string } } = {}) {
   const { t } = useSiteLanguage();
-  return <section className="container section company-page company-page--stacked" aria-labelledby="about-title">
+  return <section className="container section company-page company-page--stacked company-page--about" aria-labelledby="about-title">
     <header className="company-hero">
       <Icon className="company-hero__watermark" name="drop" />
       <div className="company-hero__copy">
@@ -89,8 +94,8 @@ export function AboutView({ copy }: { copy?: { aboutLead?: string; aboutDetails?
         </ol>
       </div>
     </header>
-    <section className="about-services" aria-labelledby="about-services-title">
-      <h2 className="h-2" id="about-services-title">{t("خدمات آبنوس پالایش")}</h2>
+    <section className="about-services" aria-labelledby="services">
+      <h2 className="h-2" id="services">{t("خدمات آبنوس پالایش")}</h2>
       <ol className="about-services__list">
         {aboutServices.map(([icon, title, description]) => <li key={title}>
           <span className="about-services__icon"><Icon name={icon} size={22} /></span>
@@ -124,7 +129,7 @@ function JournalCover({ post, lazy = false }: { post: JournalPost; lazy?: boolea
 
 export function JournalView({ posts }: { posts: JournalPost[] }) {
   const { t } = useSiteLanguage();
-  return <section className="container section company-page company-page--stacked">
+  return <section className="container section company-page company-page--stacked company-page--journal">
     <header className="company-page__intro journal-intro">
       <h1 className="h-1">{t("مجله آبنوس")}</h1>
       <p className="lead">{t("راهنماهای انتخاب و بهره‌برداری تجهیزات تصفیه آب صنعتی")}</p>

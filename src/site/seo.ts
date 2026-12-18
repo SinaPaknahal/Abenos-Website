@@ -3,6 +3,7 @@ export const seoPages = [
   { path: "/products/", title: "فروشگاه" },
   { path: "/about/", title: "درباره ما" },
   { path: "/projects/", title: "پروژه‌ها" },
+  { path: "/contact/", title: "تماس با ما" },
   { path: "/journal/", title: "مجله آبنوس" },
 ] as const;
 

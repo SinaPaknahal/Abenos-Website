@@ -208,7 +208,7 @@ function Field({ id, label, hint, error, children }: { id: string; label: string
 type Hit = { group: string; title: string; sub: string; to: string };
 
 const staticHits: Hit[] = [
-  ...solutions.map((s) => ({ group: "راهکارها", title: s.title, sub: s.text, to: "/#water-solutions" })),
+  ...solutions.map((s) => ({ group: "راهکارها", title: s.title, sub: s.text, to: "/about#services" })),
   ...navItems.slice(1).map((n) => ({ group: "صفحات", title: n.label, sub: "", to: n.to })),
 ];
 

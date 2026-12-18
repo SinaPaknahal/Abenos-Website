@@ -1478,3 +1478,126 @@ a.seo-chart-row:hover, .seo-priority a:hover { background: color-mix(in srgb, va
   .audit-user-filter label { flex: 1 1 180px; }
   .audit-user-filter select { flex: 1; }
 }
+
+.inquiry-desk[data-payments] > ul > li > details > summary {
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+}
+.inquiry-desk .inquiry-payment-edit {
+  margin-block-start: 12px;
+  border: 1px solid var(--c-border);
+  border-radius: 9px;
+}
+.inquiry-desk .inquiry-payment-edit > summary {
+  display: block;
+  background: var(--c-accent-soft);
+  color: var(--c-primary);
+  font-weight: 700;
+}
+.inquiry-payment-edit > summary::before { content: "+ "; }
+.inquiry-payment-edit[open] > summary::before { content: "− "; }
+.inquiry-operations-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  align-items: end;
+  gap: 12px;
+  padding: 12px;
+}
+.inquiry-operations-form label { display: grid; gap: 5px; font-size: .85rem; min-width: 0; }
+.inquiry-operations-form :is(input, select) {
+  width: 100%;
+  min-height: 42px;
+  border: 1px solid var(--c-border);
+  background: var(--c-page-bg);
+  padding-inline: 9px;
+  border-radius: 8px;
+  color: var(--c-text);
+}
+.inquiry-operations-form button { justify-self: start; }
+.store-control-modes, .store-control-mode-list { display: grid; gap: 8px; }
+.store-control-modes > strong { font-size: .85rem; }
+@media (max-width: 600px) {
+  .inquiry-desk[data-payments] > ul > li > details > summary { grid-template-columns: auto minmax(0, 1fr) auto; }
+}
+
+.admin-control .store-control-mode-list input[type="radio"] {
+  appearance: none;
+  display: grid;
+  place-content: center;
+  border: 1px solid var(--c-muted);
+  border-radius: 2px;
+  background: var(--c-bg);
+}
+.admin-control .store-control-mode-list input[type="radio"]:checked {
+  border-color: var(--c-primary);
+  background: var(--c-primary);
+}
+.admin-control .store-control-mode-list input[type="radio"]:checked::before {
+  content: "";
+  width: 9px;
+  height: 5px;
+  border: solid var(--c-on-primary, white);
+  border-width: 0 0 2px 2px;
+  transform: translateY(-1px) rotate(-45deg);
+}
+.admin-control .store-control-mode-list input[type="radio"]:focus-visible {
+  outline: 2px solid var(--c-secondary);
+  outline-offset: 3px;
+}
+@media (forced-colors: active) {
+  .admin-control .store-control-mode-list input[type="radio"]:checked::before {
+    border-color: CanvasText;
+  }
+}
+
+.gateway-installments { display: grid; gap: 12px; justify-items: start; }
+.gateway-installments__list { width: 100%; max-height: 360px; overflow: auto; border: 1px solid var(--c-border); border-radius: 9px; }
+.gateway-installments table { width: 100%; border-collapse: collapse; }
+.gateway-installments :is(th, td) { padding: 8px; border-bottom: 1px solid var(--c-border); }
+.gateway-installments th { text-align: start; }
+.gateway-installments td { text-align: center; }
+.gateway-installments thead { position: sticky; top: 0; background: var(--c-page-bg); }
+.gateway-installments input { width: 18px; height: 18px; accent-color: var(--c-primary); }
+
+.gateway-picker-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-bottom: 1px solid var(--c-border); cursor: pointer; }
+.gateway-picker-row:has(input:checked) { background: var(--c-accent-soft); }
+.gateway-picker-row input { flex: none; }
+.gateway-installments > .admin-table-tools { width: 100%; }
+
+.gateway-desk__cards {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+}
+.gateway-desk__cards > .gateway-card {
+  grid-template-rows: auto auto auto 1fr;
+  min-width: 0;
+}
+.gateway-card__settings { align-self: end; }
+.gateway-installments > .admin-table-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+.gateway-installments .admin-table-tools input[type="search"] {
+  flex: 1 1 190px;
+  min-width: 0;
+  min-height: 44px;
+  border: 1px solid var(--c-border);
+  border-radius: 9px;
+  padding-inline: 12px;
+  background: var(--c-page-bg);
+  color: var(--c-text);
+}
+.gateway-installments .admin-table-tools strong {
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: var(--c-accent-soft);
+  color: var(--c-primary);
+  font-size: .85rem;
+}
+.gateway-picker-row { min-height: 44px; }
+.gateway-picker-row:last-child { border-bottom: 0; }
+@media (max-width: 760px) {
+  .gateway-desk__cards { grid-template-columns: minmax(0, 1fr); }
+}

@@ -5,7 +5,9 @@ type Item = { key: string; label: string; icon: ComponentProps<typeof Icon>["nam
 export const groups: { label: string; items: Item[] }[] = [
   { label: "فروشگاه", items: [
     { key: "overview", label: "داشبورد", icon: "layers" },
-    { key: "orders", label: "مدیریت سفارش‌ها", icon: "cart", pending: true },
+    { key: "orders", label: "سفارش‌ها", icon: "cart" },
+    { key: "proformas", label: "پیش‌فاکتورها", icon: "doc" },
+    { key: "payments", label: "مدیریت پرداخت‌ها", icon: "doc" },
     { key: "customers", label: "مدیریت مشتریان", icon: "user", pending: true },
     { key: "reports", label: "گزارش‌ها و تحلیل فروش", icon: "sort", pending: true },
   ] },
@@ -77,6 +79,7 @@ export const sidebarGroups: { label: string; links: SidebarLink[] }[] = [
     { key: "prices", label: "به‌روزرسانی قیمت محصولات", shortLabel: "به‌روزرسانی قیمت" },
     { key: "rates" }, { key: "price-history", shortLabel: "تاریخچهٔ قیمت" }, { key: "discounts" },
   ] },
+  { label: "مدیریت فروش", links: [{ key: "orders" }, { key: "proformas" }, { key: "payments" }] },
   { label: "کنترل فروشگاه", links: [{ key: "control", label: "وضعیت فروش آنلاین" }, { key: "payment-gateways" }] },
   { label: "ارتباط با مشتری", links: [{ key: "inquiries" }, { key: "proforma-settings" }, { key: "chat" }] },
   { label: "تنظیمات حساب", links: [{ key: "account" }] },

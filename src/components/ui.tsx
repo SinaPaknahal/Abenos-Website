@@ -7,7 +7,7 @@ import type { ReactNode, SVGProps } from "react";
 type IconName =
   | "search" | "arrow" | "close" | "menu" | "plus" | "check" | "drop" | "doc"
   | "phone" | "mail" | "pin" | "layers" | "swatch" | "chevron" | "rotate" | "clock" | "paperclip"
-  | "cart" | "user" | "minus" | "trash" | "filter" | "truck" | "shield" | "lock" | "box" | "logout" | "sort" | "eye" | "eyeOff" | "edit";
+  | "cart" | "user" | "cartStore" | "accountStore" | "minus" | "trash" | "filter" | "truck" | "shield" | "lock" | "box" | "logout" | "sort" | "eye" | "eyeOff" | "edit";
 
 const paths: Record<IconName, ReactNode> = {
   search: <><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></>,
@@ -30,6 +30,8 @@ const paths: Record<IconName, ReactNode> = {
   clock: <><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></>,
   cart: <><path d="M3.5 4.5h2l2.2 10.2a1.5 1.5 0 0 0 1.5 1.2h7.9a1.5 1.5 0 0 0 1.4-1.1L20.5 8H6.6" /><circle cx="9.5" cy="19.5" r="1.3" /><circle cx="17" cy="19.5" r="1.3" /></>,
   user: <><circle cx="12" cy="8.5" r="3.8" /><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0" /></>,
+  cartStore: <><path d="M2.5 4H5l2.2 10.1a2 2 0 0 0 2 1.6h8.4a2 2 0 0 0 1.9-1.5l1.5-6.5H6" /><path d="M12 9.8v3.8m-1.9-1.9h3.8" /><circle cx="9.5" cy="20" r="1.2" /><circle cx="17.5" cy="20" r="1.2" /></>,
+  accountStore: <><circle cx="12" cy="12" r="9" /><circle cx="12" cy="9.5" r="2.8" /><path d="M6.5 17.7a5.8 5.8 0 0 1 11 0" /></>,
   minus: <path d="M5 12h14" />,
   trash: <><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 12.5a1 1 0 0 0 1 .9h7a1 1 0 0 0 1-.9l1-12.5" /><path d="M10 11v5.5M14 11v5.5" /></>,
   filter: <path d="M4 6h16M7 12h10M10 18h4" />,
@@ -64,20 +66,15 @@ export function Icon({ name, size = 18, ...rest }: { name: IconName; size?: numb
   );
 }
 
-/** Logo placeholder: a neutral mark + wordmark. Replace with the official logo files. */
-export function Logo({ compact = false, fullName = false }: { compact?: boolean; fullName?: boolean }) {
+export function Logo({ compact = false }: { compact?: boolean }) {
   const { t } = useSiteLanguage();
   return (
-    <span className="logo" title={t("جای لوگوی رسمی آبنوس")}>
-      <svg className="logo__mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
-        <rect x="1" y="1" width="38" height="38" rx="9" stroke="currentColor" strokeWidth="1.5" strokeDasharray="3 3" />
-        <path d="M20 9s-7.5 8.2-7.5 13.5a7.5 7.5 0 0 0 15 0C27.5 17.2 20 9 20 9Z" fill="currentColor" />
-        <path d="M16.5 23.5a3.5 3.5 0 0 0 3.5 3.5" stroke="var(--c-surface)" strokeWidth="1.5" strokeLinecap="round" />
-      </svg>
+    <span className="logo" >
+      <img className="logo__mark" src="/palayesh-mark.webp" alt="" width={40} height={54} />
       {!compact && (
         <span>
-          <span className="logo__word">{fullName ? t("آبنوس پالایش") : t("آبنوس")}</span>
-          <span className="logo__latin">{fullName ? "ABNOOS PALAYESH" : "ABNOOS"}</span>
+          <span className="logo__word">{t("آبنوس پالایش")}</span>
+          <span className="logo__latin">ABNOOS PALAYESH</span>
         </span>
       )}
     </span>

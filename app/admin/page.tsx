@@ -53,7 +53,7 @@ export default async function AdminPage({ searchParams }: {
   const financeAccess = can(staff.role, "finance");
   if (query.view === "installments" && !query.product) redirect("/admin/?view=" + (can(staff.role, "paymentGateways") ? "payment-gateways" : "overview"));
   const visible = items.filter(({ key, pending }) => !pending && (
-    key === "overview" || key === "account" || (key === "payment-gateways" ? can(staff.role, "paymentGateways") : key === "seo" ? seoAccess : key === "content" ? can(staff.role, "journal") : key === "staff" ? can(staff.role, "staff") : key === "audit" ? can(staff.role, "audit") : productAccess)
+    key === "overview" || key === "account" || (key === "payments" ? can(staff.role, "orderPayments") : key === "payment-gateways" ? can(staff.role, "paymentGateways") : key === "seo" ? seoAccess : key === "content" ? can(staff.role, "journal") : key === "staff" ? can(staff.role, "staff") : key === "audit" ? can(staff.role, "audit") : productAccess)
   ));
   const requested = query.product ? "products" : query.view ?? "overview";
   if (!visible.some(({ key }) => key === requested)) redirect("/admin");
@@ -123,6 +123,9 @@ export default async function AdminPage({ searchParams }: {
       }))} />}
       {item.key === "control" && <StoreControl />}
       {item.key === "payment-gateways" && <PaymentGateways error={query.error} />}
+      {item.key === "payments" && <InquiryDesk orders payments page={query.seoPage} q={query.q} status={query.publication} />}
+      {item.key === "proformas" && <InquiryDesk proformas page={query.seoPage} q={query.q} status={query.publication} />}
+      {item.key === "orders" && <InquiryDesk orders page={query.seoPage} q={query.q} status={query.publication} />}
       {item.key === "inquiries" && <InquiryDesk page={query.seoPage} q={query.q} kind={query.kind} status={query.publication} overdue={query.scope === "overdue"} />}
       {item.key === "proforma-settings" && <ProformaSettings />}
       {item.key === "content" && <JournalDesk edit={query.edit} q={query.q} publication={query.publication} page={query.journalPage} />}

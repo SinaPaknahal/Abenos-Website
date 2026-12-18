@@ -76,10 +76,11 @@ export const nav: NavItem[] = [
   { label: "خانه", to: "/" },
   { label: "فروشگاه", to: "/products" },
   { label: "درباره ما", to: "/about" },
-  { label: "افتخارات", to: "/#honors" },
+  { label: "افتخارات", to: "/projects#honors" },
   { label: "پروژه‌ها", to: "/projects" },
   { label: "مجله آبنوس", to: "/journal" },
-  { label: "تماس با ما", to: "/#contact" },
+  { label: "خدمات", to: "/about#services" },
+  { label: "تماس با ما", to: "/contact" },
 ];
 
 /** Treatment train — the real order water passes through an RO plant. */

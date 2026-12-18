@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { nav } from "@/content/site";
 import { headerLanguages, headerText, type HeaderLanguage } from "@/content/header-language";
 import { NavLink, useNav } from "@/lib/nav";
 import { useSiteUI } from "./overlays";
@@ -35,8 +34,9 @@ const homeNav = [
   { label: "محصولات", to: "/products" },
   { label: "پروژه‌ها", to: "/projects" },
   { label: "درباره ما", to: "/about" },
-  { label: "خدمات", to: "/#water-solutions" },
-  { label: "تماس با ما", to: "/#contact" },
+  { label: "خدمات", to: "/about#services" },
+  { label: "مجله آبنوس", to: "/journal" },
+  { label: "تماس با ما", to: "/contact" },
 ];
 
 export function Header() {
@@ -57,6 +57,9 @@ export function Header() {
     const closeOutside = (event: PointerEvent) => {
       const menu = languageMenu.current;
       if (menu?.open && !menu.contains(event.target as Node)) menu.open = false;
+      document.querySelectorAll<HTMLDetailsElement>(".header-services[open]").forEach((services) => {
+        if (!services.contains(event.target as Node)) services.open = false;
+      });
     };
     document.addEventListener("pointerdown", closeOutside);
     return () => document.removeEventListener("pointerdown", closeOutside);
@@ -75,7 +78,10 @@ export function Header() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, [isHome]);
-  useEffect(() => setOpen(false), [path]);
+  useEffect(() => {
+    setOpen(false);
+    document.querySelectorAll<HTMLDetailsElement>(".header-services[open]").forEach((menu) => { menu.open = false; });
+  }, [path]);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
@@ -90,10 +96,11 @@ export function Header() {
         lang={language}
         data-scrolled={scrolled || undefined}
         data-home={isHome || undefined}
+        data-company={!isShop || undefined}
       >
         <div className="container site-header__inner">
           <NavLink to="/" className="site-header__logo" aria-label={t("آبنوس، صفحه اصلی")}>
-            <Logo fullName={isHome || isShop} />
+            <Logo />
           </NavLink>
           {isShop ? (
             <nav className="shop-header-nav" aria-label={t("منوی اصلی")}>
@@ -104,10 +111,22 @@ export function Header() {
             </nav>
           ) : (
             <nav className="site-nav" aria-label={t("منوی اصلی")}>
-              {(isHome ? homeNav : nav).map((n) => n.to === "/products" ? (
-                <StoreNavigation key={n.to} label={isHome && language !== "fa" ? "فروشگاه" : n.label} language={language} />
+              {homeNav.map((n) => n.to === "/products" ? (
+                <StoreNavigation key={n.to} label={language !== "fa" ? "فروشگاه" : n.label} language={language} />
+              ) : n.to === "/about#services" ? (
+                <details key={n.to} className="shop-menu header-services" onKeyDown={(event) => {
+                  if (event.key !== "Escape" || !event.currentTarget.open) return;
+                  event.stopPropagation();
+                  event.currentTarget.open = false;
+                  event.currentTarget.querySelector("summary")?.focus();
+                }}>
+                  <summary className="shop-menu__trigger">{t(n.label)} <Icon name="chevron" size={14} /></summary>
+                  <div className="shop-menu__panel">
+                    <NavLink className="shop-menu__category" to={n.to} onClick={(event) => { const menu = event.currentTarget.closest("details"); if (menu) menu.open = false; setOpen(false); }}>{t("خدمات آبنوس پالایش")}</NavLink>
+                  </div>
+                </details>
               ) : (
-                <NavLink key={n.to} to={n.to}>{isHome && language !== "fa" && n.to === "/" ? t("خانه") : t(n.label)}</NavLink>
+                <NavLink key={n.to} to={n.to}>{language !== "fa" && n.to === "/" ? t("خانه") : t(n.label)}</NavLink>
               ))}
             </nav>
           )}
@@ -125,7 +144,7 @@ export function Header() {
               menu.querySelector("summary")?.focus();
             }}>
               <summary aria-label={`${t("زبان")} · ${headerLanguages[language].name}`}>
-                {isShop && language === "fa" && <span className="palayesh-language">فارسی | EN ◎</span>}<span className="header-language__mark"><LanguageFlag language={language} /></span>
+                <span className="header-language__mark"><LanguageFlag language={language} /></span>
                 <bdi className="header-language__name" aria-hidden="true">{headerLanguages[language].name}</bdi>
                 <bdi className="header-language__short" aria-hidden="true">{headerLanguages[language].short}</bdi>
                 <Icon name="chevron" size={12} aria-hidden="true" />
@@ -149,11 +168,11 @@ export function Header() {
             {isShop && (
               <>
                 <NavLink to={user ? "/cart" : "/login?next=%2Fcart"} className="btn btn--ghost btn--icon shop-header-cart" aria-label={t("سبد خرید")} title={t("سبد خرید")}>
-                  <Icon name="cart" size={20} aria-hidden="true" />
+                  <Icon name="cartStore" size={22} aria-hidden="true" />
                   {user && count > 0 && <span className="shop-header-cart__count num">{new Intl.NumberFormat(language).format(count)}</span>}
                 </NavLink>
-                <NavLink to={user ? "/account" : "/login"} className="btn btn--ghost btn--icon" aria-label={t(user ? "حساب کاربری" : "ورود / ثبت‌نام")} title={t(user ? "حساب کاربری" : "ورود / ثبت‌نام")}>
-                  <Icon name="user" size={20} aria-hidden="true" />
+                <NavLink to={user ? "/account" : "/login"} className="btn btn--ghost btn--icon shop-header-account" aria-label={t(user ? "حساب کاربری" : "ورود / ثبت‌نام")} title={t(user ? "حساب کاربری" : "ورود / ثبت‌نام")}>
+                  <Icon name="accountStore" size={22} aria-hidden="true" />
                 </NavLink>
               </>
             )}
@@ -184,8 +203,20 @@ export function Header() {
               </button>
             </div>
             <nav aria-label={t("منوی موبایل")}>
-              {nav.map((n) => n.to === "/products" ? (
+              {homeNav.map((n) => n.to === "/products" ? (
                 <StoreNavigation key={n.to} label={n.label} language={language} mobile onNavigate={() => setOpen(false)} />
+              ) : n.to === "/about#services" ? (
+                <details key={n.to} className="shop-menu header-services" onKeyDown={(event) => {
+                  if (event.key !== "Escape" || !event.currentTarget.open) return;
+                  event.stopPropagation();
+                  event.currentTarget.open = false;
+                  event.currentTarget.querySelector("summary")?.focus();
+                }}>
+                  <summary className="shop-menu__trigger">{t(n.label)} <Icon name="chevron" size={14} /></summary>
+                  <div className="shop-menu__panel">
+                    <NavLink className="shop-menu__category" to={n.to} onClick={(event) => { const menu = event.currentTarget.closest("details"); if (menu) menu.open = false; setOpen(false); }}>{t("خدمات آبنوس پالایش")}</NavLink>
+                  </div>
+                </details>
               ) : (
                 <NavLink key={n.to} to={n.to} onClick={() => setOpen(false)}>
                   {t(n.label)}

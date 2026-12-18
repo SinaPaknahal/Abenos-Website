@@ -23,8 +23,8 @@ export function Footer() {
           <div>
             <h4>{t("صفحات")}</h4>
             <ul>
-              <li><NavLink to="/#manufactured-products">{t("محصولات تولیدی")}</NavLink></li>
-              <li><NavLink to="/#clients">{t("مشتریان ما")}</NavLink></li>
+              <li><NavLink to="/products?cat=ro">{t("محصولات تولیدی")}</NavLink></li>
+              <li><NavLink to="/projects#clients">{t("مشتریان ما")}</NavLink></li>
               {nav.map((n) => (
                 <li key={n.to}>
                   <NavLink to={n.to}>{n.to === "/projects" ? headerText(language, n.label) : t(n.label)}</NavLink>

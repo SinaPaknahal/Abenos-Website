@@ -1,6 +1,6 @@
 export const rolePermissions = {
-  SUPER_ADMIN: ["products", "seo", "finance", "staff", "audit", "journal", "paymentGateways"],
-  PRODUCT_SUPPORT: ["products", "paymentGateways"],
+  SUPER_ADMIN: ["products", "seo", "finance", "staff", "audit", "journal", "paymentGateways", "orderPayments"],
+  PRODUCT_SUPPORT: ["products", "paymentGateways", "orderPayments"],
   SEO_SPECIALIST: ["seo", "journal"],
   CUSTOMER: [],
 } as const;

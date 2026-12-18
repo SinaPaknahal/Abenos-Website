@@ -311,7 +311,7 @@ export function CatalogView() {
           </div>
           <div className="st-cta__actions">
             <button className="st-btn st-btn--primary" onClick={() => openInquiry({ kind: "consult" })}>{t("درخواست مشاوره فنی")}</button>
-            <button className="st-btn st-btn--outline" onClick={() => push("/#contact")}>{t("تماس با ما")}</button>
+            <button className="st-btn st-btn--outline" onClick={() => push("/contact")}>{t("تماس با ما")}</button>
           </div>
         </div>
       </section>

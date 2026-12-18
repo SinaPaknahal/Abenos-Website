@@ -1,6 +1,8 @@
 export type StoreSettings = {
-  scheduled: boolean; suspended: boolean; opens: string; closes: string; days: string[];
+  scheduled: boolean; suspended: boolean; forceOpen?: boolean; opens: string; closes: string; days: string[];
   holidays: string[]; requireConfirmation: boolean; confirmedDate: string | null;
+  paymentGateways?: Record<string, unknown>;
+  installmentProducts?: { digipay?: string[]; snapppay?: string[] };
   proformaTax?: number;
   publicSeo?: Record<string, SeoFields>;
   proformaTemplate?: ProformaTemplate;
@@ -40,6 +42,7 @@ export function localTehranTime(now = new Date()) {
   return { date: values.year + "-" + values.month + "-" + values.day, weekday: values.weekday, time: values.hour + ":" + values.minute };
 }
 export function salesOpen(settings: StoreSettings, now = new Date()) {
+  if (settings.forceOpen && !settings.suspended) return true;
   const local = localTehranTime(now);
   return local.weekday !== "Fri" && !settings.suspended && !isOfficialHoliday(local.date) && !settings.holidays.includes(local.date) &&
     (!settings.requireConfirmation || settings.confirmedDate === local.date) &&

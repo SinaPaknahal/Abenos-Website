@@ -4,6 +4,7 @@ import { useSiteLanguage } from "@/lib/site-language";
 import type { ReactNode } from "react";
 import { SiteUIProvider } from "@/components/overlays";
 import { Header } from "@/components/Header";
+import { useNav } from "@/lib/nav";
 import { Footer } from "@/components/Footer";
 import { CartProvider } from "@/store/cart";
 import { AccountProvider } from "@/store/account";
@@ -17,16 +18,19 @@ export function SiteShell({ children }: { children: ReactNode }) {
 
 function SiteContent({ children }: { children: ReactNode }) {
   const { t } = useSiteLanguage();
+  const page = useNav().path.split("?")[0].replace(/\/$/, "");
+  const isHome = page === "";
+  const isStore = /^\/(products|cart|checkout|account|login|register)(\/|$)/.test(page);
   return (
     <AccountProvider>
       <CartProvider>
         <SiteUIProvider>
           <a href="#main" className="skip-link">{t("رفتن به محتوای اصلی")}</a>
           <Header />
-          <main id="main" className="site-main" tabIndex={-1}>
+          <main id="main" className={isHome || isStore ? "site-main" : "site-main site-main--company"} tabIndex={-1}>
             {children}
           </main>
-          <Footer />
+          {!isHome && <Footer />}
           <CartFlash />
           <StorefrontChat />
         </SiteUIProvider>

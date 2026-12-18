@@ -24,7 +24,7 @@ export async function StoreControl() {
     <header className="store-control-status">
       <div className="store-control-heading">
         <span className="store-control-icon"><Icon name="cart" aria-hidden="true" /></span>
-        <div><h2>وضعیت فعلی فروش آنلاین</h2><p>{local.weekday === "Fri" ? "جمعه، تعطیلی ثابت فروشگاه" : officialToday ? "امروز تعطیل رسمی است" : settings.scheduled ? "طبق برنامهٔ کاری · به وقت تهران" : "برنامهٔ زمانی غیرفعال است"}</p></div>
+        <div><h2>وضعیت فعلی فروش آنلاین</h2><p>{settings.suspended ? "توقف دستی فروش" : settings.forceOpen ? "فروش دستی باز است" : local.weekday === "Fri" ? "جمعه، تعطیلی ثابت فروشگاه" : officialToday ? "امروز تعطیل رسمی است" : settings.scheduled ? "طبق برنامهٔ کاری · به وقت تهران" : "برنامهٔ زمانی غیرفعال است"}</p></div>
       </div>
       <span className="store-control-badge" data-open={open}>{open ? "فروش باز است" : "فروش متوقف است"}</span>
     </header>
@@ -55,10 +55,23 @@ export async function StoreControl() {
       </fieldset>
       <fieldset id="sales-operation" className="store-control-panel">
         <legend><Icon name="shield" aria-hidden="true" /> کنترل فروش</legend>
-        <label className="store-control-option">
-          <span><strong>توقف دستی فروش</strong><small>پس از ذخیره، خرید آنلاین متوقف و قیمت‌ها در فروشگاه پنهان می‌شوند.</small></span>
-          <input name="suspended" type="checkbox" defaultChecked={settings.suspended} />
-        </label>
+        <div className="store-control-modes" role="group" aria-labelledby="sales-mode-title">
+          <strong id="sales-mode-title">حالت فروش</strong>
+          <div className="store-control-mode-list">
+            <label className="store-control-option">
+              <span><strong>طبق برنامه</strong><small>فروش تابع ساعت کاری، تعطیلی‌ها و تنظیمات تأیید قیمت است.</small></span>
+              <input name="salesMode" type="radio" value="auto" defaultChecked={!settings.suspended && !settings.forceOpen} />
+            </label>
+            <label className="store-control-option">
+              <span><strong>باز کردن دستی</strong><small>تا تغییر این حالت، محدودیت‌های برنامه و تأیید قیمت اعمال نمی‌شوند.</small></span>
+              <input name="salesMode" type="radio" value="open" defaultChecked={!settings.suspended && !!settings.forceOpen} />
+            </label>
+            <label className="store-control-option">
+              <span><strong>توقف دستی</strong><small>خرید آنلاین تا تغییر این حالت متوقف می‌شود.</small></span>
+              <input name="salesMode" type="radio" value="closed" defaultChecked={settings.suspended} />
+            </label>
+          </div>
+        </div>
         <label className="store-control-option">
           <span><strong>تأیید روزانهٔ قیمت‌ها</strong><small>آغاز فروش به تأیید قیمت‌های همان روز وابسته می‌شود.</small></span>
           <input name="requireConfirmation" type="checkbox" defaultChecked={settings.requireConfirmation} />

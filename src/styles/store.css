@@ -857,3 +857,32 @@ fieldset.st-panel > legend + * { clear: both; }
   .site-header--shop .logo__word { font-size: .9rem; }
   .site-header--shop .logo > span { display: block; }
 }
+
+.site-header.site-header--shop .site-actions :is(.shop-header-cart, .shop-header-account, .header-language summary) {
+  min-height: 40px;
+  height: 40px;
+  border: 1px solid #769cc45c;
+  border-radius: 12px;
+  background: linear-gradient(150deg, #1d4167, #102641);
+  color: #e7f2ff;
+}
+.site-header.site-header--shop .site-actions :is(.shop-header-cart, .shop-header-account, .header-language summary):hover,
+.site-header.site-header--shop .header-language[open] summary {
+  border-color: #9dc2e8;
+  background: #254c75;
+}
+.site-header--shop .header-language summary > svg:last-child { color: #c9e2fc; }
+@media (max-width: 380px) {
+  .site-header--shop .header-language__mark { display: none; }
+}
+
+.site-header.site-header--shop .site-actions :is(.shop-header-cart, .shop-header-account) {
+  width: clamp(40px, 4vw, 46px);
+  height: clamp(40px, 4vw, 46px);
+  padding: 0;
+}
+.site-header.site-header--shop .site-actions :is(.shop-header-cart, .shop-header-account) > svg {
+  width: 23px;
+  height: 23px;
+  flex: none;
+}

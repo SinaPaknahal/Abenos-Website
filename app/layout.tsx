@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import Loading from "./loading";
 import { StoreSettingsProvider } from "@/site/StoreSettingsProvider";
 import { readStoreSettings } from "@/site/storeControl.server";
 import { salesOpen } from "@/site/storeControl";
@@ -18,10 +20,7 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, view
 
 export const dynamic = "force-dynamic";
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [catalogue, settings, taxonomy] = await Promise.all([readCatalogue(), readStoreSettings(), readTaxonomy()]);
-  const { publicSeo: _publicSeo, ...clientSettings } = settings;
-  const open = salesOpen(settings);
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="fa" dir="rtl">
       <head>
@@ -34,8 +33,15 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         />
       </head>
       <body>
-        <NotificationProvider><StoreSettingsProvider settings={clientSettings} open={open}><Providers taxonomy={taxonomy} products={catalogue.map(({ product }) => open ? product : { ...product, price: 0, oldPrice: undefined })}>{children}</Providers></StoreSettingsProvider></NotificationProvider>
+        <Suspense fallback={<Loading />}><StoreProviders>{children}</StoreProviders></Suspense>
       </body>
     </html>
   );
+}
+
+async function StoreProviders({ children }: { children: React.ReactNode }) {
+  const [catalogue, settings, taxonomy] = await Promise.all([readCatalogue(), readStoreSettings(), readTaxonomy()]);
+  const { publicSeo: _publicSeo, paymentGateways: _paymentGateways, installmentProducts: _installmentProducts, ...clientSettings } = settings;
+  const open = salesOpen(settings);
+  return <NotificationProvider><StoreSettingsProvider settings={clientSettings} open={open}><Providers taxonomy={taxonomy} products={catalogue.map(({ product }) => open ? product : { ...product, price: 0, oldPrice: undefined })}>{children}</Providers></StoreSettingsProvider></NotificationProvider>;
 }
